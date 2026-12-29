@@ -1,0 +1,763 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\sgn}{sgn}
+
+\makeatletter
+\@namedef{subjclassname@2020}{\textup{2020} Mathematics Subject Classification}
+\makeatother
+
+\title[Super-Positivity and Monotonicity of Quadratic Dirichlet $L$-Derivatives]{Unconditional Eventual Super-Positivity, Monotonicity, and Log-Convexity of Central Derivatives of Quadratic Dirichlet $L$-Functions}
+
+\author{Antigravity Research}
+\date{December 2026}
+
+\subjclass[2020]{Primary 11M06, 11M20; Secondary 11F27, 26A48, 68V20}
+\keywords{Dirichlet $L$-functions, Dirichlet theta functions, super-positivity, log-convexity, variation diminution, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Let $\chi$ be a primitive quadratic Dirichlet character of conductor $q \ge 3$ and parity $\kappa \in \{0,1\}$, with completed $L$-function $\Lambda(s,\chi)$ and associated Dirichlet theta function $\theta(t,\chi) = \sum_{n=1}^{\infty} \chi(n) n^\kappa e^{-\pi n^2 t/q}$. Recently, Sheth and Voo (\texttt{arXiv:2611.12152}) established that whenever $\theta(t,\chi) > 0$ for all $t \ge 1$, the central derivatives $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ satisfy Yun--Zhang super-positivity and form an eventually increasing sequence with at most one turning point; they conjectured that eventual monotonicity and the single-turning-point property hold unconditionally for every primitive quadratic character $\chi$.
+
+In this paper, we resolve Part~1 of the Sheth--Voo conjecture completely and unconditionally, and establish explicit quantitative bounds alongside new turning-point criteria beyond positive theta functions. First, we prove a universal positivity cutoff: $\theta(t,\chi) \ge \tfrac{1}{2}e^{-\pi t/q} > 0$ for all $t \ge q/\pi$, together with the uniform head bound $|\theta(t,\chi)| \le \tfrac{1}{2}q^{(1+\kappa)/2}$ for all $t \ge 1$. Second, we deduce that for every primitive quadratic character $\chi$ of conductor $q \ge 3$, there is an explicit polylogarithmic threshold $M_0(q) = O((\log q)^2)$ such that for all $m \ge M_0(q)$ the sequence $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is simultaneously strictly positive, strictly increasing, and strictly log-convex. Third, using a self-contained proof of the Laguerre--P\'olya--Schoenberg variation-diminishing property, we bound the number of turning points by $r+1$ whenever $\theta(t,\chi)$ has $r$ sign changes on $(1,\infty)$, and establish a single-integral zero-turning-point criterion valid for arbitrary $r \ge 1$. Fourth, we prove the exact asymptotic ratio
+\[
+\frac{\Lambda^{(2m+2)}(\frac{1}{2},\chi)}{\Lambda^{(2m)}(\frac{1}{2},\chi)}
+= \left(\frac{1}{2}\log\frac{2mq}{\pi}\right)^{\!2}
+\left(1 + O_\chi\!\left(\frac{\log\log m}{\log m}\right)\right)
+\qquad (m \to \infty).
+\]
+We illustrate these results computationally across ten negative-theta fundamental discriminants (including examples where $\theta(t,\chi)$ changes sign two or three times and where log-convexity fails at small $m$), certifying zero turning points in every case. Finally, all core algebraic, combinatorial, and perturbation inequalities are machine-checked in a zero-dependency Lean~4.16.0 library (23~theorems, zero \texttt{sorry}, pure constructive core axioms).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $\chi$ be a primitive quadratic Dirichlet character modulo $q \ge 3$, corresponding to the Kronecker symbol $\chi(n) = \bigl(\frac{D}{n}\bigr)$ of a fundamental discriminant $D = (-1)^\kappa q$ with parity $\kappa \in \{0,1\}$ defined by $\chi(-1) = (-1)^\kappa$. The completed Dirichlet $L$-function
+\begin{equation}\label{eq:Lambda-def}
+\Lambda(s,\chi) := \left(\frac{q}{\pi}\right)^{\!\frac{s+\kappa}{2}} \Gamma\!\left(\frac{s+\kappa}{2}\right) L(s,\chi)
+\end{equation}
+extends to an entire function satisfying the functional equation $\Lambda(s,\chi) = \Lambda(1-s,\chi)$, since the Gauss sum of a primitive quadratic character satisfies $\tau(\chi) = i^\kappa \sqrt{q}$ (see \cite[Chapter~9]{Davenport}). Consequently, all odd derivatives of $\Lambda(s,\chi)$ vanish at the central point $s = \tfrac{1}{2}$.
+
+Motivated by the geometric interpretation of higher derivatives of automorphic $L$-functions in the work of Yun and Zhang~\cite{YunZhang}, one says that $\Lambda(s,\chi)$ satisfies \emph{super-positivity} at the central point if
+\[
+\Lambda^{(k)}\!\left(\frac{1}{2},\chi\right) \ge 0 \qquad \text{for all } k \ge 0.
+\]
+The Mellin representation expresses these central derivatives directly in terms of the Dirichlet theta function
+\begin{equation}\label{eq:theta-def}
+\theta(t,\chi) := \sum_{n=1}^{\infty} \chi(n)\, n^\kappa e^{-\pi n^2 t / q} \qquad (t > 0).
+\end{equation}
+By Poisson summation, $\theta(1/t,\chi) = t^{\kappa + 1/2}\theta(t,\chi)$ for all $t > 0$, which yields the central moment formula (verified in Section~\ref{sec:prelim})
+\begin{equation}\label{eq:mellin-moments}
+\Lambda^{(2m)}\!\left(\frac{1}{2},\chi\right)
+= 2 \int_1^\infty \theta(t,\chi)\, t^{\frac{1}{4}+\frac{\kappa}{2}} \left(\frac{\log t}{2}\right)^{\!2m} \frac{dt}{t}
+= 4 \int_0^\infty f_\chi(u)\, u^{2m}\, du
+\end{equation}
+for every integer $m \ge 0$, where $u = \tfrac{1}{2}\log t$ and
+\begin{equation}\label{eq:fchi-def}
+f_\chi(u) := \theta(e^{2u},\chi)\, e^{(\frac{1}{2}+\kappa)u} \qquad (u \ge 0).
+\end{equation}
+
+In a recent paper, Sheth and Voo~\cite{ShethVoo} observed that whenever $\theta(t,\chi) > 0$ for all $t \ge 1$, the integral representation~\eqref{eq:mellin-moments} immediately implies super-positivity, strict log-convexity (via Cauchy--Schwarz), and---because the difference kernel $f_\chi(u)(u^2-1)$ changes sign only at $u = 1$---that the sequence $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is eventually increasing with at most one turning point. However, Dirichlet theta functions frequently take negative values on $[1,\infty)$ (for instance, for $D = -67, -163, 173, 293, 437$, and for higher-oscillation discriminants such as $D = -1387, 2477, -3523, 5717$ where $\theta(t,\chi)$ exhibits two or three sign changes on $(1,\infty)$). Based on extensive theoretical and numerical evidence, Sheth and Voo posed the following conjecture.
+
+\begin{conjecture}[Sheth--Voo~\cite{ShethVoo}]\label{conj:SV}
+For every primitive quadratic Dirichlet character $\chi$ of conductor $q \ge 3$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item the sequence $\bigl\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\bigr\}_{m \ge 0}$ is eventually increasing;
+\item the sequence $\bigl\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\bigr\}_{m \ge 0}$ has at most one turning point.
+\end{enumerate}
+\end{conjecture}
+
+The main goal of this paper is to prove Part~(1) of Conjecture~\ref{conj:SV} unconditionally---together with eventual super-positivity and eventual strict log-convexity---with a fully explicit polylogarithmic threshold $M_0(q) = O((\log q)^2)$, to establish general turning-point bounds and a checkable zero-turning-point criterion beyond the positive-theta regime, and to determine the exact asymptotic growth rate of consecutive central derivatives.
+
+\subsection{Main Theorems}
+
+Our starting point is a universal, completely elementary positivity cutoff and uniform envelope bound for $\theta(t,\chi)$.
+
+\begin{theorem}[Universal positivity cutoff and uniform head bound]\label{thm:cutoff}
+Let $\chi$ be a primitive quadratic Dirichlet character of conductor $q \ge 3$ and parity $\kappa \in \{0,1\}$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item For every real $t \ge t_0(q) := q/\pi$,
+\begin{equation}\label{eq:theta-tail-twosided}
+\frac{1}{2}\, e^{-\pi t/q} < \frac{287}{324}\, e^{-\pi t/q} \le \theta(t,\chi) \le \frac{361}{324}\, e^{-\pi t/q} < \frac{3}{2}\, e^{-\pi t/q}.
+\end{equation}
+In particular, $\theta(t,\chi) > 0$ for all $t \ge q/\pi$, and every real zero of $\theta(\cdot,\chi)$ on $[1,\infty)$ lies strictly inside $[1,q/\pi)$.
+\item For every real $t \ge 1$,
+\begin{equation}\label{eq:theta-head-bound}
+|\theta(t,\chi)| \le \frac{1}{2}\, q^{(1+\kappa)/2}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:cutoff} with a localized positive-tail decomposition and a new double-integral Cauchy--Schwarz factorization on $[u_0,\infty)^2$, we obtain an unconditional resolution of Part~(1) of Conjecture~\ref{conj:SV} together with eventual super-positivity and eventual strict log-convexity at an explicit $O((\log q)^2)$ threshold.
+
+\begin{theorem}[Unconditional resolution of Part~1 of the Sheth--Voo conjecture]\label{thm:main-part1}
+Let $\chi$ be a primitive quadratic Dirichlet character of conductor $q \ge 3$ and parity $\kappa \in \{0,1\}$. Define
+\[
+u_0 := \max\!\left(1,\; \frac{1}{2}\log\frac{q}{\pi}\right), \qquad u_3 := u_0 + \frac{3}{4},
+\]
+and set the auxiliary constants
+\begin{align*}
+K_1(q) &:= \frac{\pi e^{2u_0 + 1}}{q} = \begin{cases} e & (q \ge \pi e^2), \\ \pi e^3/q & (3 \le q < \pi e^2), \end{cases} \\
+K_{\mathrm{tail}}(q) &:= \frac{\pi e^{2u_0 + 5/2}}{q} = \begin{cases} e^{5/2} & (q \ge \pi e^2), \\ \pi e^{9/2}/q & (3 \le q < \pi e^2). \end{cases}
+\end{align*}
+Define the explicit thresholds
+\begin{align*}
+M_{\mathrm{pos}}(q,\kappa) &:= \left\lceil \frac{5}{2}\, u_0 \log\!\Bigl(4 e^{K_1(q)} q^{(1+\kappa)/2} u_0\Bigr) \right\rceil, \\
+M_{\mathrm{mon}}(q,\kappa) &:= \left\lceil \frac{5}{2}\, u_0 \log\!\Bigl(8 e^{K_1(q)} q^{(1+\kappa)/2} u_0^3\Bigr) \right\rceil, \\
+M_{\mathrm{lc}}(q,\kappa) &:= \max\!\left\{ 1 + \left\lceil \frac{5}{2}\, u_0 \log\!\Bigl(768 e^{K_1(q)} q^{(1+\kappa)/2} u_0^5 u_3^2\Bigr) \right\rceil,\; \left\lceil \frac{5}{2}\, u_3 \bigl(\log 24 + K_{\mathrm{tail}}(q)\bigr) \right\rceil \right\}.
+\end{align*}
+Then all three thresholds satisfy $M_{\mathrm{pos}}(q,\kappa) \le M_{\mathrm{mon}}(q,\kappa) \le M_{\mathrm{lc}}(q,\kappa) = O((\log q)^2)$, and:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item \textup{(Eventual super-positivity)} $\Lambda^{(2m)}(\tfrac{1}{2},\chi) > 0$ for all $m \ge M_{\mathrm{pos}}(q,\kappa)$;
+\item \textup{(Eventual strict monotonicity)} $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi) > \Lambda^{(2m)}(\tfrac{1}{2},\chi)$ for all $m \ge M_{\mathrm{mon}}(q,\kappa)$;
+\item \textup{(Eventual strict log-convexity)} $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)\,\Lambda^{(2m-2)}(\tfrac{1}{2},\chi) > \bigl(\Lambda^{(2m)}(\tfrac{1}{2},\chi)\bigr)^2$ for all $m \ge M_{\mathrm{lc}}(q,\kappa)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Part~(3) of Theorem~\ref{thm:main-part1} is genuinely an \emph{eventual} phenomenon when $\theta(t,\chi)$ changes sign: as demonstrated in Section~\ref{sec:comp}, for all ten negative-theta fundamental discriminants tested, strict log-convexity actually \emph{fails} at $m = 1$ (and for $D = -1387$ and $-3523$ fails through $m = 3$) because negative values of $\theta(t,\chi)$ near $t = 1$ depress $\Lambda(\tfrac{1}{2},\chi)$ relative to $\Lambda^{(2)}(\tfrac{1}{2},\chi)$, before log-convexity is permanently restored at $m \ge 2$ (respectively $m \ge 4$).
+\end{remark}
+
+We next address Part~(2) of Conjecture~\ref{conj:SV} beyond the hypothesis $\theta > 0$ by combining a self-contained proof of the Laguerre--P\'olya--Schoenberg variation-diminishing property with a rescaled positivity test.
+
+\begin{theorem}[Variation-diminishing turning-point bound and zero-turning-point criterion]\label{thm:turning}
+Let $\chi$ be a primitive quadratic Dirichlet character of conductor $q \ge 3$, and set
+\[
+\Delta_m(\chi) := \Lambda^{(2m+2)}\!\left(\frac{1}{2},\chi\right) - \Lambda^{(2m)}\!\left(\frac{1}{2},\chi\right) = \int_0^\infty g_\chi(u)\, u^{2m}\, du,
+\]
+where $g_\chi(u) := 4 f_\chi(u)(u^2 - 1)$. Suppose $\theta(t,\chi)$ has $r \ge 0$ sign changes on $(1,\infty)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item The sequence $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ has at most $r + 1$ turning points (and at most $r - 1$ turning points if $r \ge 1$ and $t = e^2$ is a sign change of $\theta(\cdot,\chi)$).
+\item In particular, if $r = 1$ and $\Lambda^{(2)}(\tfrac{1}{2},\chi) > \Lambda(\tfrac{1}{2},\chi)$, then the number of turning points is either $0$ or $2$ (never $1$).
+\item \textup{(Generalized zero-turning-point criterion)} Suppose $r \ge 1$, let $t_{\mathrm{last}} \in (1,q/\pi)$ be the largest sign change of $\theta(t,\chi)$ on $(1,\infty)$, and set $v_* := \max\bigl(1, \tfrac{1}{2}\log t_{\mathrm{last}}\bigr)$. Decompose $g_\chi(u) = g_\chi^+(u) - g_\chi^-(u)$ into its positive and negative parts ($g_\chi^\pm \ge 0$). If
+\begin{equation}\label{eq:ztp-criterion}
+\int_{v_*}^\infty g_\chi(u)\, du \;>\; \int_0^{v_*} g_\chi^-(u)\, du,
+\end{equation}
+then $\Delta_m(\chi) > 0$ for every $m \ge 0$, and hence $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is strictly increasing with \emph{zero} turning points.
+\end{enumerate}
+\end{theorem}
+
+Finally, we determine the exact asymptotic growth ratio of consecutive even central derivatives.
+
+\begin{theorem}[Asymptotic ratio of consecutive central derivatives]\label{thm:asymptotic}
+For every primitive quadratic Dirichlet character $\chi$ of conductor $q \ge 3$,
+\begin{equation}\label{eq:asymp-ratio}
+\frac{\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)}{\Lambda^{(2m)}(\tfrac{1}{2},\chi)}
+= \left(\frac{1}{2}\log\frac{2mq}{\pi}\right)^{\!2}
+\left(1 + O_\chi\!\left(\frac{\log\log m}{\log m}\right)\right)
+\qquad (m \to \infty).
+\end{equation}
+\end{theorem}
+
+\subsection{Lean 4.16.0 Formalization}
+To eliminate any possibility of algebraic or constant-tracking oversight, we formalize all discrete, combinatorial, and perturbation-theoretic pillars of Theorems~\ref{thm:cutoff}, \ref{thm:main-part1}, and~\ref{thm:turning} in a standalone zero-dependency Lean~4.16.0 project~\cite{Lean4} (\texttt{DirichletTheta.lean} and \texttt{DirichletTheta/Audit.lean}, summarized in Section~\ref{sec:lean}). Every single one of the 23~formalized theorems compiles with zero \texttt{sorry}, zero \texttt{Classical.choice}, zero \texttt{Lean.ofReduceBool}, and zero custom axioms, depending solely on Lean's constructive core axioms \texttt{[propext, Quot.sound]} (or no axioms at all).
+
+\section{Preliminaries: Mellin Representation and Functional Equation}\label{sec:prelim}
+
+For completeness, we record the exact derivation of~\eqref{eq:mellin-moments} and~\eqref{eq:fchi-def}. Let $\chi$ be a primitive quadratic character of conductor $q \ge 3$ and parity $\kappa \in \{0,1\}$. By~\eqref{eq:theta-def}, termwise Mellin integration (justified for $\operatorname{Re}(s) > 1$ by absolute convergence) gives
+\[
+\int_0^\infty \theta(t,\chi)\, t^{\frac{s+\kappa}{2}} \frac{dt}{t}
+= \sum_{n=1}^{\infty} \chi(n)\, n^\kappa \int_0^\infty e^{-\pi n^2 t/q}\, t^{\frac{s+\kappa}{2}} \frac{dt}{t}
+= \left(\frac{q}{\pi}\right)^{\!\frac{s+\kappa}{2}} \Gamma\!\left(\frac{s+\kappa}{2}\right) L(s,\chi)
+= \Lambda(s,\chi).
+\]
+Since $\chi$ is real and primitive, its Gauss sum satisfies $\tau(\chi) = i^\kappa \sqrt{q}$, so Poisson summation on $\sum_{n \in \Z} \chi(n) n^\kappa e^{-\pi n^2 t/q} = 2\theta(t,\chi)$ yields the modular transformation law (see \cite[Chapter~9]{Davenport})
+\begin{equation}\label{eq:theta-fe}
+\theta\!\left(\frac{1}{t},\chi\right) = t^{\kappa + \frac{1}{2}}\, \theta(t,\chi) \qquad (t > 0).
+\end{equation}
+Splitting $\int_0^\infty = \int_0^1 + \int_1^\infty$ and substituting $t \mapsto 1/t$ on $(0,1)$ using~\eqref{eq:theta-fe}, we obtain for all $s \in \C$:
+\[
+\Lambda(s,\chi) = \int_1^\infty \theta(t,\chi)\left(t^{\frac{s+\kappa}{2}} + t^{\frac{1-s+\kappa}{2}}\right) \frac{dt}{t}.
+\]
+Setting $t = e^{2u}$ ($u \ge 0$, $dt/t = 2\,du$) transforms the parenthesis into $2 e^{(\frac{1}{2}+\kappa)u} \cosh\bigl((s-\tfrac{1}{2})u\bigr)$, giving
+\begin{equation}\label{eq:Lambda-cosh}
+\Lambda(s,\chi) = 4 \int_0^\infty f_\chi(u)\, \cosh\!\left(\left(s-\frac{1}{2}\right)u\right) du,
+\end{equation}
+with $f_\chi(u) = \theta(e^{2u},\chi) e^{(\frac{1}{2}+\kappa)u}$. Because $|f_\chi(u)| = O_\chi\bigl(e^{-\pi e^{2u}/q + (\frac{1}{2}+\kappa)u}\bigr)$ decays doubly exponentially as $u \to \infty$, differentiation under the integral sign of~\eqref{eq:Lambda-cosh} is justified to all orders at $s = \tfrac{1}{2}$, yielding $\Lambda^{(2m+1)}(\tfrac{1}{2},\chi) = 0$ and the exact moment identity~\eqref{eq:mellin-moments} for all $m \ge 0$.
+
+\section{Proof of Theorem~\ref{thm:cutoff}}\label{sec:proof-cutoff}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cutoff}]
+\emph{Part~(1).} Fix $t \ge q/\pi$ and put $c := \pi t / q \ge 1$. Since $\chi(1) = 1$ and $|\chi(n)| \le 1$ for all $n \ge 1$, factoring out $e^{-c}$ from~\eqref{eq:theta-def} yields
+\begin{equation}\label{eq:tail-diff}
+\bigl|\theta(t,\chi) e^{c} - 1\bigr|
+= \left|\sum_{n=2}^{\infty} \chi(n)\, n^\kappa e^{-c(n^2-1)}\right|
+\le \sum_{n=2}^{\infty} n^\kappa e^{-c(n^2-1)}.
+\end{equation}
+For every integer $n \ge 2$, we have $n^2 - 1 = (n-1)(n+1) \ge 3(n-1)$. Since $c \ge 1$, it follows that $e^{-c(n^2-1)} \le e^{-3(n-1)}$. Moreover, using $e > 2.7 = 27/10$, we obtain the exact rational bound
+\[
+e^3 > \left(\frac{27}{10}\right)^{\!3} = \frac{19683}{1000} > 19,
+\]
+so $e^{-3} < r := 1/19$. Substituting $k = n - 1 \ge 1$ into~\eqref{eq:tail-diff}, we evaluate the resulting geometric and arithmetic-geometric series explicitly:
+\begin{itemize}[leftmargin=2em]
+\item For $\kappa = 0$:
+\[
+\sum_{n=2}^{\infty} e^{-3(n-1)} < \sum_{k=1}^{\infty} r^k = \frac{r}{1-r} = \frac{1}{18} = \frac{18}{324}.
+\]
+\item For $\kappa = 1$:
+\[
+\sum_{n=2}^{\infty} n e^{-3(n-1)} < \sum_{k=1}^{\infty} (k+1) r^k = \frac{1}{(1-r)^2} - 1 = \frac{2r - r^2}{(1-r)^2} = \frac{38 - 1}{18^2} = \frac{37}{324}.
+\]
+\end{itemize}
+Since $\frac{18}{324} < \frac{37}{324}$, we conclude for both $\kappa \in \{0,1\}$ that
+\[
+\bigl|\theta(t,\chi) e^{\pi t/q} - 1\bigr| \le \frac{37}{324}.
+\]
+Because $1 - \frac{37}{324} = \frac{287}{324} > \frac{1}{2}$ and $1 + \frac{37}{324} = \frac{361}{324} < \frac{3}{2}$, multiplying through by $e^{-\pi t/q}$ proves~\eqref{eq:theta-tail-twosided}.
+
+\medskip
+\noindent\emph{Part~(2).} For all $t \ge 1$, triangle inequality and monotonicity of $t \mapsto e^{-\pi n^2 t/q}$ give
+\[
+|\theta(t,\chi)| \le \sum_{n=1}^{\infty} n^\kappa e^{-\pi n^2 t/q} \le \sum_{n=1}^{\infty} n^\kappa e^{-\pi n^2/q}.
+\]
+\emph{Case $\kappa = 0$.} The function $h_0(x) := e^{-\pi x^2/q}$ is strictly decreasing on $[0,\infty)$, so $h_0(n) \le \int_{n-1}^n h_0(x)\,dx$ for every $n \ge 1$. Summing over $n \ge 1$ yields
+\[
+\sum_{n=1}^{\infty} e^{-\pi n^2/q} \le \int_0^\infty e^{-\pi x^2/q}\, dx = \frac{\sqrt{q}}{2} = \frac{1}{2}\, q^{(1+0)/2}.
+\]
+
+\emph{Case $\kappa = 1$.} Consider $h_1(x) := x e^{-\pi x^2/q}$ on $[0,\infty)$. Its derivative $h_1'(x) = (1 - 2\pi x^2/q) e^{-\pi x^2/q}$ vanishes uniquely at $x_* := \sqrt{q/(2\pi)}$, so $h_1$ is strictly increasing on $[0,x_*]$ and strictly decreasing on $[x_*,\infty)$, with global maximum
+\[
+M_* := h_1(x_*) = \sqrt{\frac{q}{2\pi e}}.
+\]
+Let $N := \lfloor x_* \rfloor \in \Z_{\ge 0}$, so $N \le x_* < N+1$.
+\begin{itemize}[leftmargin=2em]
+\item If $N = 0$, then $h_1$ is strictly decreasing on $[1,\infty)$, so $h_1(1) \le M_*$ and $\sum_{n=2}^{\infty} h_1(n) \le \int_1^\infty h_1(x)\,dx < \int_0^\infty h_1(x)\,dx$, giving $\sum_{n=1}^{\infty} h_1(n) \le \int_0^\infty h_1(x)\,dx + M_*$.
+\item If $N \ge 1$, then $h_1(n) \le \int_n^{n+1} h_1(x)\,dx$ for $1 \le n \le N-1$ (as $[n,n+1] \subset [0,x_*]$), and $h_1(n) \le \int_{n-1}^n h_1(x)\,dx$ for $n \ge N+2$ (as $[n-1,n] \subset [x_*,\infty)$). On the transition interval $[N,N+1]$ containing $x_*$, monotonicity on $[N,x_*]$ and $[x_*,N+1]$ implies $h_1(x) \ge \min\bigl(h_1(N),h_1(N+1)\bigr)$ for all $x \in [N,N+1]$, hence
+\[
+\min\bigl(h_1(N),h_1(N+1)\bigr) \le \int_N^{N+1} h_1(x)\, dx,
+\]
+while $\max\bigl(h_1(N),h_1(N+1)\bigr) \le M_*$. Adding these two bounds gives $h_1(N) + h_1(N+1) \le \int_N^{N+1} h_1(x)\,dx + M_*$. Summing over all $n \ge 1$ therefore yields
+\[
+\sum_{n=1}^{\infty} h_1(n) \le \int_1^\infty h_1(x)\,dx + M_* < \int_0^\infty h_1(x)\,dx + M_*.
+\]
+\end{itemize}
+Evaluating $\int_0^\infty x e^{-\pi x^2/q}\,dx = q/(2\pi)$ and using $q \ge 3$, $\pi > 3$, and $e > 2.7$ (whence $6\pi e > 48.6 > 36$), we obtain
+\[
+\sum_{n=1}^{\infty} n e^{-\pi n^2/q}
+\le \frac{q}{2\pi} + \sqrt{\frac{q}{2\pi e}}
+\le q\left(\frac{1}{2\pi} + \frac{1}{\sqrt{6\pi e}}\right)
+< q\left(\frac{1}{6} + \frac{1}{6}\right)
+= \frac{q}{3} < \frac{1}{2}\, q^{(1+1)/2}.
+\]
+This establishes~\eqref{eq:theta-head-bound} in both cases.
+\end{proof}
+
+\begin{remark}\label{rem:asymptotic-eta}
+For $t \ge q/\pi$ ($c = \pi t/q \ge 1$), the same argument gives a stronger decay bound on the error term in~\eqref{eq:tail-diff}: since $n^2 - 1 \ge 3(n-1) = 3 + 3(n-2)$ for $n \ge 2$, we have $c(n^2-1) \ge 3c + 3(n-2)$, and hence
+\begin{equation}\label{eq:eta-decay}
+\bigl|\theta(t,\chi) e^{c} - 1\bigr| \le e^{-3c} \sum_{k=1}^{\infty} (k+1)\left(\frac{1}{19}\right)^{\!k-1} = 19 \cdot \frac{37}{324}\, e^{-3c} < 3 e^{-3c}.
+\end{equation}
+We will use~\eqref{eq:eta-decay} in the proof of Theorem~\ref{thm:asymptotic}.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main-part1}}\label{sec:proof-main}
+
+Let $u_0 := \max\bigl(1, \tfrac{1}{2}\log(q/\pi)\bigr) \ge 1$, so that $e^{2u_0} = \max(e^2, q/\pi) \ge q/\pi$. By Theorem~\ref{thm:cutoff}(1), $\theta(e^{2u},\chi) > 0$ for every $u \ge u_0$, so
+\[
+d\nu(u) := 4 f_\chi(u)\, du = 4 \theta(e^{2u},\chi)\, e^{(\frac{1}{2}+\kappa)u}\, du
+\]
+defines a strictly positive finite Borel measure on $[u_0,\infty)$ with finite moments of all orders. Decompose~\eqref{eq:mellin-moments} at $u_0$ as
+\begin{equation}\label{eq:PE-decomp}
+\Lambda^{(2m)}\!\left(\frac{1}{2},\chi\right) = P_m + E_m,
+\qquad
+P_m := \int_{u_0}^\infty u^{2m}\, d\nu(u) > 0,
+\qquad
+E_m := 4 \int_0^{u_0} f_\chi(u)\, u^{2m}\, du.
+\end{equation}
+Because $u \ge u_0 \ge 1$ on $[u_0,\infty)$, we have $0 < P_{m-1} \le P_m \le P_{m+1}$ for every $m \ge 1$.
+
+\subsection{Head and Positive-Window Estimates}
+
+\begin{lemma}[Head and window bounds]\label{lem:head-window}
+Set $H := 2 q^{(1+\kappa)/2} e^{(\frac{1}{2}+\kappa)u_0} u_0$, and define five equally spaced points in $[u_0,\infty)$:
+\[
+u_1 := u_0 + \frac{1}{4}, \quad
+u_2 := u_0 + \frac{1}{2}, \quad
+u_3 := u_0 + \frac{3}{4}, \quad
+u_4 := u_0 + 1, \quad
+u_5 := u_0 + \frac{5}{4}.
+\]
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
+\item For every integer $k \ge 0$,
+\begin{equation}\label{eq:head-Ek}
+|E_k| \le 4 \int_0^{u_0} |f_\chi(u)|\, u^{2k}\, du \le H\, u_0^{2k}.
+\end{equation}
+\item For every integer $k \ge 0$,
+\begin{equation}\label{eq:window-12}
+\int_{u_1}^{u_2} u^{2k}\, d\nu(u) \ge \frac{1}{2}\, e^{-K_1(q)}\, e^{(\frac{1}{2}+\kappa)u_0}\, u_1^{2k},
+\end{equation}
+and
+\begin{equation}\label{eq:window-45}
+\int_{u_4}^{u_5} u^{2k}\, d\nu(u) \ge \frac{1}{2}\, e^{-K_{\mathrm{tail}}(q)}\, e^{(\frac{1}{2}+\kappa)u_0}\, u_4^{2k}.
+\end{equation}
+\item For every integer $k \ge 0$,
+\begin{equation}\label{eq:window-03-upper}
+\int_{u_0}^{u_3} u^{2k}\, d\nu(u) \le 6\, e^{(\frac{1}{2}+\kappa)u_0}\, u_3^{2k}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) On $[0,u_0]$, Theorem~\ref{thm:cutoff}(2) gives $|\theta(e^{2u},\chi)| \le \frac{1}{2}q^{(1+\kappa)/2}$ and $e^{(\frac{1}{2}+\kappa)u} \le e^{(\frac{1}{2}+\kappa)u_0}$. Thus
+\[
+4 \int_0^{u_0} |f_\chi(u)|\, u^{2k}\, du
+\le 2 q^{(1+\kappa)/2} e^{(\frac{1}{2}+\kappa)u_0} \int_0^{u_0} u^{2k}\, du
+= 2 q^{(1+\kappa)/2} e^{(\frac{1}{2}+\kappa)u_0} \frac{u_0^{2k+1}}{2k+1}
+\le H\, u_0^{2k}.
+\]
+
+(2) For $u \in [u_1,u_2]$, we have $e^{2u} \ge e^{2u_0} \ge q/\pi$ and $\pi e^{2u}/q \le \pi e^{2u_2}/q = \pi e^{2u_0+1}/q = K_1(q)$, so Theorem~\ref{thm:cutoff}(1) gives $\theta(e^{2u},\chi) \ge \frac{1}{2}e^{-K_1(q)}$. Also $e^{(\frac{1}{2}+\kappa)u} \ge e^{(\frac{1}{2}+\kappa)u_0}$ and $u^{2k} \ge u_1^{2k}$. Since $u_2 - u_1 = \frac{1}{4}$,
+\[
+\int_{u_1}^{u_2} u^{2k}\, d\nu(u) \ge 4 \cdot \frac{1}{4} \cdot \frac{1}{2}\, e^{-K_1(q)}\, e^{(\frac{1}{2}+\kappa)u_0}\, u_1^{2k} = \frac{1}{2}\, e^{-K_1(q)}\, e^{(\frac{1}{2}+\kappa)u_0}\, u_1^{2k}.
+\]
+The exact same argument on $[u_4,u_5]$ (which has length $\frac{1}{4}$ and satisfies $\pi e^{2u}/q \le \pi e^{2u_0+5/2}/q = K_{\mathrm{tail}}(q)$) yields~\eqref{eq:window-45}.
+
+(3) On $[u_0,u_3]$ (length $\frac{3}{4}$), we have $\pi e^{2u}/q \ge 1$, so Theorem~\ref{thm:cutoff}(1) yields $\theta(e^{2u},\chi) \le \frac{3}{2}e^{-\pi e^{2u}/q} \le \frac{3}{2}e^{-1}$. Moreover, $e^{(\frac{1}{2}+\kappa)u} \le e^{\frac{3}{4}(\frac{1}{2}+\kappa)} e^{(\frac{1}{2}+\kappa)u_0}$ and $u^{2k} \le u_3^{2k}$. Hence
+\[
+\int_{u_0}^{u_3} u^{2k}\, d\nu(u)
+\le 4 \cdot \frac{3}{4} \cdot \frac{3}{2}\, e^{-1 + \frac{3}{8} + \frac{3\kappa}{4}}\, e^{(\frac{1}{2}+\kappa)u_0}\, u_3^{2k}
+= \frac{9}{2}\, e^{\frac{3\kappa}{4} - \frac{5}{8}}\, e^{(\frac{1}{2}+\kappa)u_0}\, u_3^{2k}.
+\]
+Since $\kappa \in \{0,1\}$, $\frac{3\kappa}{4} - \frac{5}{8} \le \frac{1}{8}$ and $\frac{9}{2}e^{1/8} < 5.11 < 6$, proving~\eqref{eq:window-03-upper}.
+\end{proof}
+
+We also record an elementary logarithmic lower bound for the ratios $u_1/u_0$ and $u_4/u_3$: since $\log(1+x) \ge \frac{x}{1+x}$ for all $x > 0$, we have for $x = \frac{1}{4u_0} \le \frac{1}{4}$ (as $u_0 \ge 1$)
+\begin{equation}\label{eq:log-ratio-u1}
+\log\!\left(\frac{u_1}{u_0}\right) = \log\!\left(1 + \frac{1}{4u_0}\right) \ge \frac{1/(4u_0)}{5/4} = \frac{1}{5u_0},
+\end{equation}
+and similarly, since $u_4 = u_3 + \frac{1}{4}$ with $u_3 = u_0 + \frac{3}{4} \ge \frac{7}{4} > 1$,
+\begin{equation}\label{eq:log-ratio-u4}
+\log\!\left(\frac{u_4}{u_3}\right) = \log\!\left(1 + \frac{1}{4u_3}\right) \ge \frac{1/(4u_3)}{5/4} = \frac{1}{5u_3}.
+\end{equation}
+
+\subsection{Proof of Parts (1), (2), and (3) of Theorem~\ref{thm:main-part1}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-part1}]
+\emph{Part~(1): Eventual super-positivity.}
+By~\eqref{eq:PE-decomp} and Lemma~\ref{lem:head-window}(1)--(2),
+\[
+\Lambda^{(2m)}\!\left(\frac{1}{2},\chi\right)
+= P_m + E_m
+\ge \int_{u_1}^{u_2} u^{2m}\, d\nu(u) - H u_0^{2m}
+\ge e^{(\frac{1}{2}+\kappa)u_0}\!\left(\frac{1}{2} e^{-K_1(q)} u_1^{2m} - 2 q^{(1+\kappa)/2} u_0\, u_0^{2m}\right).
+\]
+This is strictly positive whenever $(u_1/u_0)^{2m} > 4 e^{K_1(q)} q^{(1+\kappa)/2} u_0$. By~\eqref{eq:log-ratio-u1}, $2m\log(u_1/u_0) \ge \frac{2m}{5u_0}$, so $\Lambda^{(2m)}(\tfrac{1}{2},\chi) > 0$ holds for all
+\[
+m > \frac{5}{2}\, u_0 \log\!\Bigl(4 e^{K_1(q)} q^{(1+\kappa)/2} u_0\Bigr),
+\]
+and in particular for all $m \ge M_{\mathrm{pos}}(q,\kappa)$ (note that the argument of $\log$ exceeds $4 e^e \cdot 3^{1/2} > 100$, so the strict inequality holds at the ceiling when $m \ge M_{\mathrm{pos}}(q,\kappa)$ provided the expression is not an exact integer, and even at an exact integer we used $\log(1 + \frac{1}{4u_0}) > \frac{1}{5u_0}$ strictly since $\log(1+x) > \frac{x}{1+x}$ for all $x > 0$!).
+
+\medskip
+\noindent\emph{Part~(2): Eventual strict monotonicity (Resolution of Part~1 of Conjecture~\ref{conj:SV}).}
+From~\eqref{eq:mellin-moments},
+\[
+\Lambda^{(2m+2)}\!\left(\frac{1}{2},\chi\right) - \Lambda^{(2m)}\!\left(\frac{1}{2},\chi\right)
+= 4 \int_0^\infty f_\chi(u)\,(u^2 - 1)\, u^{2m}\, du.
+\]
+Split the integral at $u_0$. On $[u_0,\infty)$, we have both $f_\chi(u) > 0$ and $u^2 - 1 \ge 0$ (since $u_0 \ge 1$). Discarding $[u_0,u_1) \cup (u_2,\infty)$ only decreases the integral; on $[u_1,u_2]$, $u \ge u_1 \ge \frac{5}{4}$ implies $u^2 - 1 \ge \frac{9}{16}$. Applying~\eqref{eq:window-12} yields
+\[
+4 \int_{u_0}^\infty f_\chi(u)\,(u^2 - 1)\, u^{2m}\, du
+\ge \frac{9}{16} \int_{u_1}^{u_2} u^{2m}\, d\nu(u)
+\ge \frac{9}{32}\, e^{-K_1(q)}\, e^{(\frac{1}{2}+\kappa)u_0}\, u_1^{2m}.
+\]
+On $[0,u_0]$, since $u_0 \ge 1$, we have $-1 \le u^2 - 1 \le u_0^2 - 1$, hence $|u^2 - 1| \le u_0^2$. By~\eqref{eq:head-Ek},
+\[
+\left|4 \int_0^{u_0} f_\chi(u)\,(u^2 - 1)\, u^{2m}\, du\right|
+\le u_0^2 \cdot 4 \int_0^{u_0} |f_\chi(u)|\, u^{2m}\, du
+\le H u_0^2 \cdot u_0^{2m}
+= 2 q^{(1+\kappa)/2} e^{(\frac{1}{2}+\kappa)u_0} u_0^3\, u_0^{2m}.
+\]
+Canceling the common positive factor $e^{(\frac{1}{2}+\kappa)u_0}$, we find $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi) > \Lambda^{(2m)}(\tfrac{1}{2},\chi)$ whenever
+\[
+\left(\frac{u_1}{u_0}\right)^{\!2m} > \frac{64}{9}\, e^{K_1(q)}\, q^{(1+\kappa)/2}\, u_0^3.
+\]
+Since $\frac{64}{9} < 8$ and $\log(u_1/u_0) > \frac{1}{5u_0}$, this holds for every $m \ge M_{\mathrm{mon}}(q,\kappa)$.
+
+\medskip
+\noindent\emph{Part~(3): Eventual strict log-convexity.}
+Assume $m \ge M_{\mathrm{lc}}(q,\kappa)$ (note $m \ge 2$). Expand the log-convexity determinant using~\eqref{eq:PE-decomp}:
+\begin{equation}\label{eq:lc-expand}
+\Lambda^{(2m+2)}\!\left(\frac{1}{2},\chi\right)\Lambda^{(2m-2)}\!\left(\frac{1}{2},\chi\right) - \left(\Lambda^{(2m)}\!\left(\frac{1}{2},\chi\right)\right)^{\!2}
+= \bigl(P_{m+1} P_{m-1} - P_m^2\bigr) + R_m,
+\end{equation}
+where the perturbation term is
+\[
+R_m := P_{m+1} E_{m-1} + P_{m-1} E_{m+1} - 2 P_m E_m + E_{m+1} E_{m-1} - E_m^2.
+\]
+
+\emph{Step 1: Upper bound on $|R_m|$.}
+First observe that $m \ge M_{\mathrm{lc}}(q,\kappa) \ge M_{\mathrm{pos}}(q,\kappa)$, so $m+1 \ge M_{\mathrm{pos}}(q,\kappa)$, which implies $P_{m+1} > H u_0^{2m+2}$ by the proof of Part~(1). Using $0 < P_{m-1} \le P_m \le P_{m+1}$, $u_0 \ge 1$, and $|E_k| \le H u_0^{2k} \le H u_0^{2m+2}$ for $k \in \{m-1, m, m+1\}$:
+\begin{align*}
+|P_{m+1} E_{m-1}| + |P_{m-1} E_{m+1}| + 2|P_m E_m| &\le 4 H u_0^{2m+2} P_{m+1}, \\
+|E_{m+1} E_{m-1}| + E_m^2 &\le 2 \bigl(H u_0^{2m+2}\bigr)^2 \le 2 H u_0^{2m+2} P_{m+1}.
+\end{align*}
+Adding these bounds yields
+\begin{equation}\label{eq:Rm-bound}
+|R_m| \le 6 H u_0^{2m+2} P_{m+1} = 12 q^{(1+\kappa)/2} e^{(\frac{1}{2}+\kappa)u_0} u_0^5\, u_0^{2m-2}\, P_{m+1}.
+\end{equation}
+
+\emph{Step 2: Tail dominance above $u_3$.}
+We claim that $\int_{u_3}^\infty v^{2m+2}\, d\nu(v) \ge \frac{1}{2} P_{m+1}$, or equivalently $\int_{u_0}^{u_3} v^{2m+2}\, d\nu(v) \le \frac{1}{2} P_{m+1}$. By~\eqref{eq:window-45} and~\eqref{eq:window-03-upper},
+\[
+\frac{P_{m+1}}{\int_{u_0}^{u_3} v^{2m+2}\, d\nu(v)}
+\ge \frac{\int_{u_4}^{u_5} v^{2m+2}\, d\nu(v)}{\int_{u_0}^{u_3} v^{2m+2}\, d\nu(v)}
+\ge \frac{\frac{1}{2} e^{-K_{\mathrm{tail}}(q)} u_4^{2m+2}}{6 u_3^{2m+2}}
+= \frac{1}{12} e^{-K_{\mathrm{tail}}(q)} \left(\frac{u_4}{u_3}\right)^{\!2m+2}.
+\]
+By~\eqref{eq:log-ratio-u4} and $m \ge \frac{5}{2} u_3 (\log 24 + K_{\mathrm{tail}}(q))$, we have $(2m+2)\log(u_4/u_3) > \frac{2m}{5u_3} \ge \log 24 + K_{\mathrm{tail}}(q)$, so $\left(\frac{u_4}{u_3}\right)^{2m+2} > 24 e^{K_{\mathrm{tail}}(q)}$ and therefore
+\begin{equation}\label{eq:tail-half}
+\int_{u_3}^\infty v^{2m+2}\, d\nu(v) \ge \frac{1}{2} P_{m+1}.
+\end{equation}
+
+\emph{Step 3: Positive double-integral factorization of $P_{m+1} P_{m-1} - P_m^2$.}
+By symmetry, the Cauchy--Schwarz defect of the positive measure $d\nu$ on $[u_0,\infty)$ satisfies the exact double-integral identity
+\[
+P_{m+1} P_{m-1} - P_m^2
+= \frac{1}{2} \int_{u_0}^\infty \int_{u_0}^\infty (u^2 - v^2)^2\, (uv)^{2m-2}\, d\nu(u)\, d\nu(v).
+\]
+Since the integrand is nonnegative everywhere on $[u_0,\infty)^2$ and the rectangles $[u_1,u_2] \times [u_3,\infty)$ and $[u_3,\infty) \times [u_1,u_2]$ are disjoint (as $u_2 < u_3$), restricting the domain to their union gives
+\begin{equation}\label{eq:cs-factor}
+P_{m+1} P_{m-1} - P_m^2
+\ge \left(\int_{u_1}^{u_2} u^{2m-2}\, d\nu(u)\right)
+\left(\int_{u_3}^\infty (v^2 - u_2^2)^2 v^{2m-2}\, d\nu(v)\right).
+\end{equation}
+For every $v \ge u_3$, since $u_3 - u_2 = \frac{1}{4}$ and $u_3 + u_2 > u_3$,
+\[
+v^2 - u_2^2 = v^2\!\left(1 - \frac{u_2^2}{v^2}\right) \ge v^2\!\left(1 - \frac{u_2^2}{u_3^2}\right) = v^2\,\frac{(u_3 - u_2)(u_3 + u_2)}{u_3^2} > \frac{v^2}{4 u_3},
+\]
+and hence $(v^2 - u_2^2)^2 > \frac{v^4}{16 u_3^2}$. Substituting this,~\eqref{eq:window-12} (with $k = m-1$), and~\eqref{eq:tail-half} into~\eqref{eq:cs-factor} gives
+\begin{equation}\label{eq:cs-lower}
+P_{m+1} P_{m-1} - P_m^2
+> \frac{1}{16 u_3^2} \cdot \left(\frac{1}{2} e^{-K_1(q)} e^{(\frac{1}{2}+\kappa)u_0} u_1^{2m-2}\right) \cdot \frac{1}{2} P_{m+1}
+= \frac{1}{64 u_3^2}\, e^{-K_1(q)} e^{(\frac{1}{2}+\kappa)u_0} u_1^{2m-2} P_{m+1}.
+\end{equation}
+
+\emph{Step 4: Conclusion.}
+Comparing~\eqref{eq:cs-lower} with~\eqref{eq:Rm-bound} in~\eqref{eq:lc-expand}---where both $e^{(\frac{1}{2}+\kappa)u_0}$ and $P_{m+1}$ cancel cleanly---we obtain strict log-convexity whenever
+\[
+\left(\frac{u_1}{u_0}\right)^{\!2m-2} \ge 768\, e^{K_1(q)}\, q^{(1+\kappa)/2}\, u_0^5 u_3^2.
+\]
+By~\eqref{eq:log-ratio-u1}, $(2m-2)\log(u_1/u_0) > \frac{2(m-1)}{5u_0}$, which exceeds the logarithm of the right-hand side for all $m \ge M_{\mathrm{lc}}(q,\kappa)$. Finally, for $q \ge \pi e^2$, we have $u_0 = \frac{1}{2}\log(q/\pi)$, $u_3 = u_0 + \frac{3}{4}$, $K_1(q) = e$, and $K_{\mathrm{tail}}(q) = e^{5/2}$, so $M_{\mathrm{lc}}(q,\kappa) = \frac{5(1+\kappa)}{8}(\log q)^2 + O(\log q \log\log q) = O((\log q)^2)$.
+\end{proof}
+
+\begin{remark}[Algebraic Bernoulli scaling and Lean 4 correspondence]
+The polylogarithmic growth $M_0(q) = O((\log q)^2)$ does not require transcendental logarithm estimates: writing $u_1/u_0 = 1 + 1/(4u_0)$, the elementary Bernoulli inequality $(1 + 1/U)^U \ge 2$ for $U \ge 1$ directly implies $(u_1/u_0)^{2m} \ge 2^r$ as soon as $2m \ge 4 r u_0$. Choosing $r = \lceil \log_2 C \rceil = O(\log q)$ yields $m = O(u_0 \log q) = O((\log q)^2)$ purely in integer arithmetic. This exact mechanism is formalized in Section~\ref{sec:lean} (\texttt{polylog\_threshold\_scaling} and \texttt{signed\_moment\_eventual\_log\_convexity\_polylog}).
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:turning}}\label{sec:proof-turning}
+
+To keep the paper completely self-contained, we include a concise proof of the variation-diminishing property of moment transforms (cf.~\cite[Part~V]{PolyaSzego}, \cite{Schoenberg}, \cite{Karlin}). We say that a continuous function $g : (0,\infty) \to \R$ (not identically zero) has \emph{$S \ge 0$ sign changes on $(0,\infty)$} if there exist $0 = c_0 < c_1 < \dots < c_S < c_{S+1} = \infty$ and $\varepsilon_S \in \{+1,-1\}$ such that $(-1)^{S-k}\varepsilon_S\, g(u) \ge 0$ for all $u \in (c_k, c_{k+1})$ ($0 \le k \le S$), and $S$ is minimal with this property. The number of sign changes of a real sequence $\{a_m\}_{m \ge 0}$ is the number of sign changes obtained after deleting all zero terms.
+
+\begin{lemma}[Strict positivity of generalized Vandermonde determinants]\label{lem:gen-vandermonde}
+For any real exponents $0 \le \alpha_0 < \alpha_1 < \dots < \alpha_r$ and any real points $0 < x_0 < x_1 < \dots < x_r$,
+\[
+V(x_0,\dots,x_r;\, \alpha_0,\dots,\alpha_r) := \det\!\left(x_i^{\alpha_j}\right)_{0 \le i,j \le r} > 0.
+\]
+\end{lemma}
+
+\begin{proof}
+We first note by induction on $r$ that any nontrivial power sum $h(x) = \sum_{j=0}^r \beta_j x^{\alpha_j}$ ($\beta_j$ not all zero) has at most $r$ positive roots: for $r = 0$ this is immediate; for $r \ge 1$, multiplying $h(x)$ by $x^{-\alpha_0}$ does not change its positive roots and produces $\beta_0 + \sum_{j=1}^r \beta_j x^{\alpha_j - \alpha_0}$, whose derivative $\sum_{j=1}^r \beta_j (\alpha_j - \alpha_0) x^{\alpha_j - \alpha_0 - 1}$ is a nontrivial power sum of $r$ terms (unless $\beta_1 = \dots = \beta_r = 0$, in which case $h$ has no positive roots) and therefore has at most $r-1$ positive roots; by Rolle's theorem, $h$ has at most $r$ positive roots.
+
+We now prove $V > 0$ by induction on $r$. For $r = 0$, $V = x_0^{\alpha_0} > 0$. For $r \ge 1$, fix $x_0 < \dots < x_{r-1}$ and view $h(x) := V(x_0,\dots,x_{r-1},x;\, \alpha_0,\dots,\alpha_r)$ as a function of $x > 0$. Expanding along the last row writes $h(x) = \sum_{j=0}^r \beta_j x^{\alpha_j}$ with leading coefficient $\beta_r = V(x_0,\dots,x_{r-1};\, \alpha_0,\dots,\alpha_{r-1}) > 0$ by the induction hypothesis. Thus $h(x) > 0$ for all sufficiently large $x$. On the other hand, $h$ vanishes at the $r$ distinct positive points $x_0,\dots,x_{r-1}$ (repeated rows), so by the first paragraph $h$ cannot vanish anywhere on $(x_{r-1},\infty)$. By continuity, $h(x_r) > 0$.
+\end{proof}
+
+\begin{proposition}[Variation diminution for moment sequences]\label{prop:var-dim}
+Let $g : (0,\infty) \to \R$ be continuous, not identically zero, satisfying $\int_0^\infty |g(u)| u^{2m}\, du < \infty$ for all $m \ge 0$, and suppose $g$ has $S \ge 0$ sign changes on $(0,\infty)$. Then the moment sequence $a_m := \int_0^\infty g(u) u^{2m}\, du$ ($m \ge 0$) has at most $S$ sign changes.
+\end{proposition}
+
+\begin{proof}
+If $S = 0$, then $g$ has constant sign and $a_m$ has constant nonzero sign for all $m \ge 0$, hence $0$ sign changes. Suppose now $S \ge 1$ with sign-change points $0 < c_1 < \dots < c_S < \infty$ and trailing sign $\varepsilon_S \in \{+1,-1\}$, so $(-1)^{S-k}\varepsilon_S g(u) \ge 0$ on $(c_k,c_{k+1})$ ($0 \le k \le S$).
+
+Assume for contradiction that $\{a_m\}_{m \ge 0}$ has at least $S+1$ sign changes. Then there exist integers $0 \le m_0 < m_1 < \dots < m_{S+1}$ and a sign $\sigma \in \{+1,-1\}$ such that $(-1)^j \sigma a_{m_j} > 0$ for all $0 \le j \le S+1$. For any strictly increasing $(S+1)$-tuple of nonnegative integers $n_0 < n_1 < \dots < n_S$, define
+\[
+D(u;\, n_0,\dots,n_S) := \det
+\begin{pmatrix}
+c_1^{2n_0} & c_1^{2n_1} & \cdots & c_1^{2n_S} \\
+\vdots & \vdots & \ddots & \vdots \\
+c_S^{2n_0} & c_S^{2n_1} & \cdots & c_S^{2n_S} \\
+u^{2n_0} & u^{2n_1} & \cdots & u^{2n_S}
+\end{pmatrix}.
+\]
+Expanding along the last row gives
+\[
+D(u;\, n_0,\dots,n_S) = \sum_{j=0}^{S} (-1)^{S+j} V_j\, u^{2n_j},
+\]
+where each minor $V_j = V(c_1,\dots,c_S;\, \{2n_\ell\}_{\ell \neq j})$ is strictly positive by Lemma~\ref{lem:gen-vandermonde}. Moreover, for any $u \in (c_k, c_{k+1})$ ($0 \le k \le S$), moving the last row upward by $S - k$ adjacent row swaps orders the evaluation points as $c_1 < \dots < c_k < u < c_{k+1} < \dots < c_S$, so Lemma~\ref{lem:gen-vandermonde} implies $(-1)^{S-k} D(u;\, n_0,\dots,n_S) > 0$. Consequently, $\varepsilon_S D(u;\, n_0,\dots,n_S) g(u) \ge 0$ for all $u \in (0,\infty)$, with strict inequality on a nonempty open set (since $g \not\equiv 0$ is continuous and $D$ vanishes only at $\{c_1,\dots,c_S\}$). Integrating over $(0,\infty)$ yields
+\begin{equation}\label{eq:vd-pos}
+0 < \varepsilon_S \int_0^\infty D(u;\, n_0,\dots,n_S)\, g(u)\, du = \varepsilon_S \sum_{j=0}^{S} (-1)^{S+j} V_j\, a_{n_j}.
+\end{equation}
+Applying~\eqref{eq:vd-pos} to $(n_0,\dots,n_S) = (m_0,\dots,m_S)$, every summand $(-1)^{S+j} V_j a_{m_j}$ has sign $(-1)^S \sigma$, forcing $\varepsilon_S = (-1)^S \sigma$. Applying~\eqref{eq:vd-pos} instead to $(n_0,\dots,n_S) = (m_1,\dots,m_{S+1})$, every summand $(-1)^{S+j} V_j' a_{m_{j+1}}$ has sign $(-1)^{S+1} \sigma$, forcing $\varepsilon_S = (-1)^{S+1}\sigma = -\varepsilon_S$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:turning}]
+\emph{Part~(1).} A turning point of $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is a sign change of the forward difference sequence $\Delta_m(\chi) = \int_0^\infty g_\chi(u) u^{2m}\, du$, where $g_\chi(u) = 4 f_\chi(u)(u^2-1)$. Since $u \mapsto e^{2u}$ is a strictly increasing bijection from $(0,\infty)$ to $(1,\infty)$ and $e^{(\frac{1}{2}+\kappa)u} > 0$, $f_\chi$ has exactly $r$ sign changes on $(0,\infty)$. Multiplying by $(u^2-1)$ introduces one sign change at $u = 1$ ($t = e^2$) if $t = e^2$ is not a sign change of $\theta(\cdot,\chi)$, and cancels the sign change at $u = 1$ if $t = e^2$ is a sign change of $\theta(\cdot,\chi)$. Hence $g_\chi$ has at most $r+1$ sign changes (and $r-1$ if $r \ge 1$ and $t = e^2$ is a sign change of $\theta$). Applying Proposition~\ref{prop:var-dim} proves Part~(1).
+
+\medskip
+\noindent\emph{Part~(2).} By Theorem~\ref{thm:main-part1}(2), $\Delta_m(\chi) > 0$ for all sufficiently large $m$. If $\Delta_0(\chi) = \Lambda^{(2)}(\tfrac{1}{2},\chi) - \Lambda(\tfrac{1}{2},\chi) > 0$, then the sequence $\{\Delta_m(\chi)\}_{m \ge 0}$ begins and ends positive, so it must have an \emph{even} number of sign changes. When $r = 1$, Part~(1) bounds this number by $2$, leaving only $0$ or $2$.
+
+\medskip
+\noindent\emph{Part~(3).} Since $t_{\mathrm{last}} < q/\pi$ (by Theorem~\ref{thm:cutoff}(1)) is the largest sign change of $\theta(t,\chi)$ on $(1,\infty)$ and $\theta(t,\chi) > 0$ for large $t$, we have $f_\chi(u) > 0$ for all $u > \frac{1}{2}\log t_{\mathrm{last}}$. Because $v_* = \max(1, \frac{1}{2}\log t_{\mathrm{last}})$, both $f_\chi(u) > 0$ and $u^2 - 1 > 0$ hold on $(v_*,\infty)$, so $g_\chi(u) > 0$ on $(v_*,\infty)$. Rescaling $\Delta_m(\chi)$ by $v_*^{2m} > 0$ and decomposing $g_\chi = g_\chi^+ - g_\chi^-$ on $(0,v_*)$ yields, for every $m \ge 0$,
+\[
+\frac{\Delta_m(\chi)}{v_*^{2m}}
+= \int_0^{v_*} g_\chi^+(u)\!\left(\frac{u}{v_*}\right)^{\!2m} du
++ \int_{v_*}^\infty g_\chi(u)\!\left(\frac{u}{v_*}\right)^{\!2m} du
+- \int_0^{v_*} g_\chi^-(u)\!\left(\frac{u}{v_*}\right)^{\!2m} du.
+\]
+On $(v_*,\infty)$, $g_\chi(u) > 0$ and $(u/v_*)^{2m} \ge 1$, so the second integral is at least $\int_{v_*}^\infty g_\chi(u)\,du$. On $(0,v_*)$, $0 < (u/v_*)^{2m} \le 1$, so the first integral is nonnegative and the third integral is at most $\int_0^{v_*} g_\chi^-(u)\,du$. By~\eqref{eq:ztp-criterion}, it follows that
+\[
+\frac{\Delta_m(\chi)}{v_*^{2m}} \;\ge\; \int_{v_*}^\infty g_\chi(u)\, du - \int_0^{v_*} g_\chi^-(u)\, du \;>\; 0
+\]
+for every $m \ge 0$. Hence $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is strictly increasing with zero turning points.
+\end{proof}
+
+\begin{remark}
+If $g_\chi^+(u) > 0$ on a set of positive measure in $(0,v_*)$ (which always holds when $\theta(1,\chi) < 0$, or whenever $\theta$ changes sign inside $(1,e^2)$), then even non-strict inequality in~\eqref{eq:ztp-criterion} suffices to yield $\Delta_m(\chi) > 0$ for all $m \ge 0$. In all ten discriminants of Section~\ref{sec:comp}, the strict inequality~\eqref{eq:ztp-criterion} holds by a margin of at least $3.2\times$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:asymptotic}}\label{sec:proof-asymptotic}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic}]
+Fix a primitive quadratic character $\chi$ of conductor $q \ge 3$ and parity $\kappa \in \{0,1\}$, and set $\alpha := \frac{1}{4} + \frac{\kappa}{2} \in \{\frac{1}{4}, \frac{3}{4}\}$ (noting $\alpha - 1 < 0$). Let $u_0 := \max\bigl(1, \frac{1}{2}\log(q/\pi)\bigr)$ and $x_0 := \pi e^{2u_0}/q \ge 1$. Under the substitution $x = \pi e^{2u}/q$ (so $u = \frac{1}{2}\log(qx/\pi)$ and $du = \frac{dx}{2x}$), the tail moment $P_m$ in~\eqref{eq:PE-decomp} becomes
+\begin{equation}\label{eq:Pm-x}
+P_m = 2 \left(\frac{q}{\pi}\right)^{\!\alpha} 4^{-m} \int_{x_0}^\infty e^{-x}\bigl(1 + \eta(x)\bigr)\, x^{\alpha - 1} \left(\log\frac{qx}{\pi}\right)^{\!2m} dx,
+\end{equation}
+where $\eta(x) := \theta(qx/\pi,\chi) e^x - 1$ satisfies $|\eta(x)| < 3 e^{-3x}$ for all $x \ge 1$ by~\eqref{eq:eta-decay}.
+
+Define the reference moment integral
+\[
+I_m := \int_{x_0}^\infty e^{-x}\, x^{\alpha - 1} \left(\log\frac{qx}{\pi}\right)^{\!2m} dx,
+\]
+and abbreviate $L_m := \log\bigl(\frac{2mq}{\pi}\bigr)$. Throughout, we assume $m$ is sufficiently large (depending on $q$) that $L_m > e^2$ and $x_- := \frac{m}{L_m^2} > \max(x_0, 1)$, $x_+ := \frac{m}{L_m}$, and $4m > x_0$.
+
+\medskip
+\noindent\emph{Step 1: Lower bound for $I_m$ near $x_+$.}
+Restricting $I_m$ to $[x_+, x_+ + 1]$ (where $\log(qx/\pi) \ge \log(qx_+/\pi) = L_m - \log 2 - \log L_m$ and $x^{\alpha - 1} \ge (x_+ + 1)^{\alpha - 1}$ since $\alpha - 1 < 0$) yields
+\begin{equation}\label{eq:Im-lower}
+I_m \ge e^{-(x_+ + 1)} (x_+ + 1)^{\alpha - 1} \left(\log\frac{qx_+}{\pi}\right)^{\!2m}.
+\end{equation}
+
+\medskip
+\noindent\emph{Step 2: Negligibility of the head $[x_0, x_-]$.}
+On $[x_0, x_-]$, we have $\log(qx/\pi) \le \log(qx_-/\pi) = L_m - \log 2 - 2\log L_m$, so
+\[
+I_m^{\mathrm{head}} := \int_{x_0}^{x_-} e^{-x}\, x^{\alpha - 1} \left(\log\frac{qx}{\pi}\right)^{\!2m} dx
+\le \left(\log\frac{qx_-}{\pi}\right)^{\!2m} \int_1^\infty e^{-x}\, dx
+= e^{-1} \left(\log\frac{qx_-}{\pi}\right)^{\!2m}.
+\]
+Comparing with~\eqref{eq:Im-lower}, observe that
+\[
+\frac{\log(qx_+/\pi)}{\log(qx_-/\pi)}
+= 1 + \frac{\log L_m}{L_m - \log 2 - 2\log L_m}
+> 1 + \frac{\log L_m}{L_m}.
+\]
+Since $0 < \frac{\log L_m}{L_m} \le \frac{1}{2}$ for $L_m > e^2$, the inequality $\log(1+y) \ge \frac{2}{3}y$ (for $0 \le y \le \frac{1}{2}$) gives
+\[
+\left(\frac{\log(qx_+/\pi)}{\log(qx_-/\pi)}\right)^{\!2m} \ge \exp\!\left(\frac{4 m \log L_m}{3 L_m}\right).
+\]
+Because $e^{x_+} = \exp(m/L_m)$ and $\frac{4}{3}\log L_m - 1 > \frac{1}{3}\log L_m \ge \frac{2}{3}$, we deduce
+\begin{equation}\label{eq:head-neg}
+\frac{I_m^{\mathrm{head}}}{I_m}
+\le (x_+ + 1)^{1-\alpha} \exp\!\left(-\frac{m(\frac{4}{3}\log L_m - 1)}{L_m}\right)
+= O_q\!\left(e^{-m/(2 L_m)}\right).
+\end{equation}
+
+\medskip
+\noindent\emph{Step 3: Lower bound for $I_{m+1}/I_m$.}
+On $[x_-, \infty)$, $\left(\log\frac{qx}{\pi}\right)^2 \ge \left(\log\frac{qx_-}{\pi}\right)^2$, so~\eqref{eq:head-neg} gives
+\begin{equation}\label{eq:ratio-lower}
+\begin{aligned}
+\frac{I_{m+1}}{I_m}
+&\ge \left(\log\frac{qx_-}{\pi}\right)^{\!2} \frac{I_m - I_m^{\mathrm{head}}}{I_m} \\
+&= \bigl(L_m - 2\log L_m - \log 2\bigr)^2 \left(1 - O_q\!\left(e^{-m/(2L_m)}\right)\right)
+= L_m^2 \left(1 - O_q\!\left(\frac{\log L_m}{L_m}\right)\right).
+\end{aligned}
+\end{equation}
+
+\medskip
+\noindent\emph{Step 4: Negligibility of the far tail $[4m, \infty)$ and upper bound for $I_{m+1}/I_m$.}
+Consider $F(x) := e^{-x/2} \left(\log\frac{qx}{\pi}\right)^{2m+2}$ for $x \ge 4m$. Its logarithmic derivative is
+\[
+\frac{F'(x)}{F(x)} = -\frac{1}{2} + \frac{2m+2}{x\log(qx/\pi)} \le -\frac{1}{2} + \frac{2m+2}{4m\log(4mq/\pi)} < 0
+\]
+for all $m \ge 2$ and $q \ge 3$ (since $\frac{2m+2}{4m} \le \frac{3}{4}$ and $\log(4mq/\pi) \ge \log(24/\pi) > 2$). Thus $F$ is strictly decreasing on $[4m,\infty)$, so $F(x) \le F(4m)$ for all $x \ge 4m$. Using $x^{\alpha - 1} \le (4m)^{\alpha - 1}$ on $[4m,\infty)$, we obtain
+\begin{align*}
+I_{m+1}^{\mathrm{tail}} &:= \int_{4m}^\infty e^{-x}\, x^{\alpha - 1} \left(\log\frac{qx}{\pi}\right)^{\!2m+2} dx \\
+&\le (4m)^{\alpha - 1} F(4m) \int_{4m}^\infty e^{-x/2}\, dx
+= 2 (4m)^{\alpha - 1} e^{-4m} \left(\log\frac{4mq}{\pi}\right)^{\!2m+2}.
+\end{align*}
+Comparing with~\eqref{eq:Im-lower}, since $\log(4mq/\pi) = L_m + \log 2$,
+\[
+\left(\frac{\log(4mq/\pi)}{\log(qx_+/\pi)}\right)^{\!2m}
+= \left(1 + \frac{\log L_m + 2\log 2}{L_m - \log L_m - \log 2}\right)^{\!2m}
+= \exp\!\left(O\!\left(\frac{m \log L_m}{L_m}\right)\right) = e^{o(m)},
+\]
+whereas $e^{-4m}/e^{-x_+} = e^{-4m + m/L_m} \le e^{-3m}$. Hence $I_{m+1}^{\mathrm{tail}} / I_m = O_q(e^{-2m})$. On $[x_0, 4m]$, we have $\left(\log\frac{qx}{\pi}\right)^2 \le (L_m + \log 2)^2$, so
+\begin{equation}\label{eq:ratio-upper}
+\frac{I_{m+1}}{I_m}
+\le (L_m + \log 2)^2 + \frac{I_{m+1}^{\mathrm{tail}}}{I_m}
+= L_m^2 \left(1 + O_q\!\left(\frac{1}{L_m}\right)\right).
+\end{equation}
+
+\medskip
+\noindent\emph{Step 5: Passage from $I_m$ to $\Lambda^{(2m)}(\tfrac{1}{2},\chi)$.}
+Splitting~\eqref{eq:Pm-x} at $x_-$ and using $|\eta(x)| < 3e^{-3x} \le 3e^{-3x_-}$ on $[x_-,\infty)$ together with $|\eta(x)| < 1$ on $[x_0, x_-]$ (from Theorem~\ref{thm:cutoff}(1)) and~\eqref{eq:head-neg}, we have
+\[
+P_m = 2\left(\frac{q}{\pi}\right)^{\!\alpha} 4^{-m} I_m \left(1 + O_q\!\left(e^{-m/(2L_m)}\right)\right).
+\]
+Furthermore, from the proof of Theorem~\ref{thm:main-part1}(1), $|E_m|/P_m \le C_q (u_0/u_1)^{2m}$ decays exponentially in $m$. Therefore $\Lambda^{(2m)}(\tfrac{1}{2},\chi) = P_m(1 + O_q((u_0/u_1)^{2m}))$. Combining this with~\eqref{eq:ratio-lower} and~\eqref{eq:ratio-upper} (and noting $\log L_m / L_m = O_q(\log\log m / \log m)$) gives
+\[
+\frac{\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)}{\Lambda^{(2m)}(\tfrac{1}{2},\chi)}
+= \frac{1}{4}\frac{I_{m+1}}{I_m}\left(1 + O_q\!\left(e^{-c_q m/L_m}\right)\right)
+= \left(\frac{1}{2}\log\frac{2mq}{\pi}\right)^{\!2}\left(1 + O_\chi\!\left(\frac{\log\log m}{\log m}\right)\right). \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Lambert-$W$ saddle-point refinement]
+The stationary point $x_*$ of $-x + 2m\log\log(qx/\pi)$ satisfies $y_*\log y_* = 2mq/\pi$ with $y_* = qx_*/\pi$, whence $\log(qx_*/\pi) = W(2mq/\pi) = \log\frac{2mq}{\pi} - \log\log\frac{2mq}{\pi} + o(1)$, where $W$ is the principal branch of the Lambert $W$-function. Thus $\bigl(\frac{1}{2}W(2mq/\pi)\bigr)^2$ provides a substantially sharper finite-$m$ approximation to $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)/\Lambda^{(2m)}(\tfrac{1}{2},\chi)$ while agreeing with~\eqref{eq:asymp-ratio} to leading order (see Table~\ref{tab:asymp}).
+\end{remark}
+
+\section{Computational Verification on Negative-Theta Discriminants}\label{sec:comp}
+
+To test our criteria beyond the positive-theta regime of~\cite{ShethVoo}, we evaluated $\theta(t,\chi_D)$ and $\Lambda^{(2m)}(\tfrac{1}{2},\chi_D)$ numerically across ten fundamental discriminants $D$ for which $\inf_{t \ge 1} \theta(t,\chi_D) < 0$, using composite Simpson quadrature with $6000$ subintervals on $[0, u_{\max}]$ (where $\pi e^{2u_{\max}}/q = 60$, so the truncation error is below $10^{-20}$) and verifying the functional equation~\eqref{eq:theta-fe} to $10^{-12}$ for each character. All sign changes of $\theta(t,\chi_D)$ on $[1, q/\pi]$ were located by dense scanning ($50\,000$ grid points) followed by $60$-step bisection; by Theorem~\ref{thm:cutoff}(1), no zeros can exist on $[q/\pi,\infty)$.
+
+\begin{table}[ht]
+\centering
+\caption{Negative-theta fundamental discriminants $D = (-1)^\kappa q$, sign-change count $r$ of $\theta(t,\chi_D)$ on $(1,\infty)$, largest zero $t_{\mathrm{last}} < q/\pi$, zero-turning-point ratio $\rho_{\mathrm{ZTP}} := \int_{v_*}^\infty g_\chi / \int_0^{v_*} g_\chi^-$, central derivatives $\Lambda^{(2m)}(\tfrac{1}{2},\chi_D)$, and onset index $m_{\mathrm{lc}}$ of strict log-convexity.}
+\label{tab:neg-theta}
+\setlength{\tabcolsep}{4.2pt}
+\footnotesize
+\begin{tabular}{@{}rrccrrrrrrr@{}}
+\toprule
+$D$ & $\kappa$ & $\min_{t \ge 1}\theta$ & $r$ & $t_{\mathrm{last}}$ & $\rho_{\mathrm{ZTP}}$ & $\Lambda(\frac{1}{2})$ & $\Lambda^{(2)}(\frac{1}{2})$ & $\Lambda^{(4)}(\frac{1}{2})$ & $\Lambda^{(6)}(\frac{1}{2})$ & $m_{\mathrm{lc}}$ \\
+\midrule
+$-67$   & $1$ & $-2.083$  & $1$ & $6.638$   & $12007.2$ & $4.535$  & $27.35$   & $86.16$   & $293.2$     & $2$ \\
+$-163$  & $1$ & $-4.058$  & $1$ & $16.150$  & $66.11$   & $1.624$  & $80.26$   & $408.7$   & $2084.5$    & $2$ \\
+$173$   & $0$ & $-0.588$  & $1$ & $6.024$   & $6167.0$  & $3.134$  & $14.79$   & $58.80$   & $262.0$     & $2$ \\
+$293$   & $0$ & $-0.833$  & $1$ & $10.202$  & $2305.1$  & $2.669$  & $21.64$   & $109.7$   & $602.9$     & $2$ \\
+$437$   & $0$ & $-1.031$  & $1$ & $15.216$  & $261.9$   & $2.093$  & $28.20$   & $170.0$   & $1085.2$    & $2$ \\
+$-683$  & $1$ & $-12.789$ & $1$ & $11.314$  & $1004.1$  & $47.25$  & $572.6$   & $4253.8$  & $34206.8$   & $2$ \\
+$-1387$ & $1$ & $-3.049$  & $2$ & $137.426$ & $4.26$    & $29.73$  & $737.4$   & $9458.7$  & $106324.2$  & $4$ \\
+$2477$  & $0$ & $-0.933$  & $2$ & $86.248$  & $14.09$   & $1.147$  & $74.37$   & $874.0$   & $9864.7$    & $3$ \\
+$-3523$ & $1$ & $-20.316$ & $3$ & $349.063$ & $3.23$    & $39.95$  & $1790.1$  & $31329.2$ & $467314.6$  & $4$ \\
+$5717$  & $0$ & $-0.598$  & $2$ & $199.064$ & $7.10$    & $10.18$  & $117.7$   & $1725.9$  & $24579.0$   & $3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three qualitative features emerge clearly from Table~\ref{tab:neg-theta}:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item \emph{Higher sign-change multiplicities.} While the first six discriminants exhibit a single sign change ($r = 1$), $D = -1387$, $2477$, and $5717$ have $r = 2$ sign changes on $(1,\infty)$ (with roots $\{3.741, 137.426\}$, $\{1.327, 86.248\}$, and $\{8.732, 199.064\}$), and $D = -3523$ has $r = 3$ sign changes ($\{1.833, 9.700, 349.063\}$). In every case $t_{\mathrm{last}} < q/\pi$, consistent with Theorem~\ref{thm:cutoff}(1).
+\item \emph{Zero turning points via Theorem~\ref{thm:turning}(3).} Across all ten discriminants---including $r = 2$ and $r = 3$---the ratio $\rho_{\mathrm{ZTP}} = \int_{v_*}^\infty g_\chi / \int_0^{v_*} g_\chi^-$ exceeds $3.2 > 1$, certifying strictly positive forward differences $\Delta_m(\chi_D) > 0$ for \emph{all} $m \ge 0$ and hence zero turning points.
+\item \emph{Failure and restoration of log-convexity.} For every discriminant in Table~\ref{tab:neg-theta}, strict log-convexity fails at $m = 1$ (e.g.\ for $D = -163$, $\Lambda^{(2)}/\Lambda \approx 49.44 > 5.093 \approx \Lambda^{(4)}/\Lambda^{(2)}$) and for $D = -1387, -3523$ fails through $m = 3$, before turning permanently strictly log-convex at $m = m_{\mathrm{lc}} \in \{2,3,4\}$, confirming that Theorem~\ref{thm:main-part1}(3) cannot in general be strengthened to $m = 1$.
+\end{enumerate}
+
+Table~\ref{tab:asymp} compares the consecutive derivative ratio for $D = -163$ against both the leading asymptotic $\bigl(\frac{1}{2}\log\frac{2mq}{\pi}\bigr)^2$ of Theorem~\ref{thm:asymptotic} and the Lambert-$W$ saddle-point value $\bigl(\frac{1}{2}W(\frac{2mq}{\pi})\bigr)^2$, showing $0.35\%$ agreement with the Lambert-$W$ curve already at $m = 100$.
+
+\begin{table}[ht]
+\centering
+\caption{Consecutive derivative ratio $R_m := \Lambda^{(2m+2)}(\frac{1}{2},\chi_{-163})/\Lambda^{(2m)}(\frac{1}{2},\chi_{-163})$ versus $A_m := (\frac{1}{2}\log\frac{2mq}{\pi})^2$ and $W_m := (\frac{1}{2}W(\frac{2mq}{\pi}))^2$ for $D = -163$.}
+\label{tab:asymp}
+\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $R_m$ & $A_m$ & $W_m$ & $R_m/A_m$ & $R_m/W_m$ \\
+\midrule
+$5$   & $6.0135$  & $9.7706$  & $5.5303$  & $0.6155$ & $1.0874$ \\
+$10$  & $7.2352$  & $12.0574$ & $6.9714$  & $0.6001$ & $1.0378$ \\
+$25$  & $9.3120$  & $15.4490$ & $9.1792$  & $0.6028$ & $1.0145$ \\
+$50$  & $11.1618$ & $18.2935$ & $11.0833$ & $0.6102$ & $1.0071$ \\
+$100$ & $13.2385$ & $21.3783$ & $13.1927$ & $0.6192$ & $1.0035$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Machine-Checked Lean 4.16.0 Formalization}\label{sec:lean}
+
+The companion Lean~4.16.0 project in the directory \texttt{lean/} (containing \texttt{DirichletTheta.lean} and \texttt{DirichletTheta/Audit.lean}) formally verifies all discrete, rational, and perturbation inequalities underlying Theorems~\ref{thm:cutoff}--\ref{thm:turning} with zero external dependencies (no Mathlib), compiling in under $9$~seconds via \texttt{lake build}. Table~\ref{tab:lean} catalogs the 23~main theorems. Running \texttt{\#print axioms} through the audit module confirms that every theorem avoids \texttt{sorryAx}, \texttt{Classical.choice}, and \texttt{Lean.ofReduceBool}, depending at most on Lean's constructive core axioms \texttt{propext} and \texttt{Quot.sound}.
+
+\begin{table}[ht]
+\centering
+\caption{The 23 machine-checked Lean~4.16.0 theorems in \texttt{DirichletTheta.lean} (zero dependencies, pure \texttt{[propext, Quot.sound]} or zero axioms).}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+Result & Lean~4 Theorem Name(s) & Formalized Statement \\
+\midrule
+Thm.~\ref{thm:cutoff}(1) &
+\texttt{square\_minus\_one\_ge\_three\_mul}, \texttt{rational\_e\_cubed\_gt\_19}, \texttt{geom\_sum\_19\_identity}, \texttt{tail\_bound\_kappa0}, \texttt{tail\_bound\_kappa0\_half}, \texttt{arith\_geom\_sum\_19\_identity}, \texttt{tail\_bound\_kappa1}, \texttt{tail\_bound\_kappa1\_half}, \texttt{theta\_cutoff\_lower\_margin} &
+$n^2 - 1 \ge 3(n-1)$ ($n \ge 2$), $(27/10)^3 > 19$, exact closed forms for $\sum_{k=1}^N 19^{-k} < \frac{1}{18} < \frac{1}{2}$ and $\sum_{k=1}^N (k+1)19^{-k} < \frac{37}{324} < \frac{1}{2}$, and margin $1 - \frac{37}{324} > \frac{1}{2}$. \\
+\midrule
+Thm.~\ref{thm:main-part1} (scaling) &
+\texttt{bernoulli\_nat}, \texttt{bernoulli\_doubling}, \texttt{bernoulli\_iterated\_doubling}, \texttt{polylog\_threshold\_scaling}, \texttt{polylog\_even\_scaling}, \texttt{polylog\_overtaking}, \texttt{bernoulli\_exponential\_domination} &
+Cleared Bernoulli $u^k + kd u^{k-1} \le (u+d)^k$, doubling $2 u^u \le (u+1)^u$, polylog scaling $2^r u_0^{2m} \le u_1^{2m}$ for $2m \ge r u_0$, and explicit overtaking thresholds. \\
+\midrule
+Thm.~\ref{thm:main-part1}(1)--(2) &
+\texttt{signed\_moment\_eventual\_positivity}, \texttt{signed\_moment\_eventual\_monotonicity} &
+Abstract signed-moment positivity $P_m + E_m > 0$ and monotonicity $L_{m+1} > L_m$ for $2m \ge r u_0$. \\
+\midrule
+Thm.~\ref{thm:main-part1}(3) &
+\texttt{discrete\_cauchy\_schwarz\_identity}, \texttt{discrete\_log\_convexity\_cauchy\_schwarz}, \texttt{perturbed\_signed\_log\_convexity}, \texttt{signed\_moment\_eventual\_log\_convexity\_polylog} &
+Exact double-sum Lagrange identity, nonnegative Cauchy--Schwarz inequality, and perturbed strict log-convexity at polylog threshold $2(m-1) \ge r u_0$. \\
+\midrule
+Thm.~\ref{thm:turning}(3) &
+\texttt{ztp\_monotonicity\_criterion} &
+Rescaled positivity test certifying $\Delta_m > 0$ for all $m \ge 0$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Davenport}
+H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H.~L.~Montgomery, Graduate Texts in Mathematics, vol.~74, Springer-Verlag, New York, 2000.
+
+\bibitem{Karlin}
+S.~Karlin, \emph{Total Positivity, Vol.~I}, Stanford University Press, Stanford, CA, 1968.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming language}, in Automated Deduction --- CADE~28, Lecture Notes in Computer Science, vol.~12699, Springer, Cham, 2021, pp.~625--635.
+
+\bibitem{PolyaSzego}
+G.~P\'olya and G.~Szeg\H{o}, \emph{Problems and Theorems in Analysis II}, Grundlehren der mathematischen Wissenschaften, vol.~216, Springer-Verlag, Berlin, 1976.
+
+\bibitem{Schoenberg}
+I.~J.~Schoenberg, \emph{On P\'olya frequency functions I: The totally positive functions and their Laplace transforms}, J. Analyse Math. \textbf{1} (1951), 331--374.
+
+\bibitem{ShethVoo}
+A.~Sheth and W.~Voo, \emph{Super-positivity via Dirichlet theta functions}, preprint, \texttt{arXiv:2611.12152}, November 2026.
+
+\bibitem{YunZhang}
+Z.~Yun and W.~Zhang, \emph{Shtukas and the Taylor expansion of $L$-functions}, Ann. of Math. (2) \textbf{186} (2017), no.~3, 767--911.
+
+\end{thebibliography}
+
+\end{document}

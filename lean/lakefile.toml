@@ -1,0 +1,6 @@
+name = "dirichlet-theta-superpositivity"
+version = "0.1.0"
+defaultTargets = ["DirichletTheta", "DirichletTheta.Audit"]
+
+[[lean_lib]]
+name = "DirichletTheta"

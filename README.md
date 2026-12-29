@@ -1,6 +1,13 @@
 # Unconditional Eventual Super-Positivity, Monotonicity, and Log-Convexity of Central Derivatives of Quadratic Dirichlet $L$-Functions
 
-This repository contains the manuscript (`paper.tex` / `paper.pdf`) and standalone zero-dependency Lean 4.16.0 formalization (`lean/`) resolving Part 1 of the Sheth–Voo conjecture (`arXiv:2611.12152`) unconditionally with explicit polylogarithmic thresholds, new variation-diminishing turning-point criteria, and exact asymptotics for consecutive central derivatives of completed quadratic Dirichlet $L$-functions.
+This repository contains the manuscript (`paper.tex` / `paper.pdf`) and standalone zero-dependency Lean 4.16.0 formalization (`lean/`) proving unconditional eventual super-positivity, strict monotonicity (Part 1 of Sheth–Voo's Conjecture 1.5, `arXiv:2611.12152`), **unconditional eventual strict log-convexity**, variation-diminishing turning-point bounds & zero-turning-point criteria, and consecutive-derivative asymptotics for completed quadratic Dirichlet $L$-functions.
+
+## Relation to Independent Work
+
+Independently of this work, Gaurang Kumar (`hapybeing/sheth-voo-conjecture-1-5-proof`, Zenodo DOI `10.5281/zenodo.25092990`, 2026) proved Part 1 of Sheth–Voo's Conjecture 1.5 at $m_0(N) = \max(115, \lceil 2(\log N + 5)^2 \rceil)$, derived the Lambert-$W$ asymptotic, proved Part 2 under GRH, and noted numerically that global log-convexity fails at small $m$ (e.g., $D = -43, 173$). Our distinct, non-overlapping contributions are:
+1. **Unconditional Eventual Strict Log-Convexity** $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)\Lambda^{(2m-2)}(\tfrac{1}{2},\chi) > (\Lambda^{(2m)}(\tfrac{1}{2},\chi))^2$ for all $m \ge M_{\mathrm{lc}}(q) = O((\log q)^2)$ via an elementary double-integral Cauchy–Schwarz factorization (directly complementing Kumar's observation that global log-convexity fails at small $m$);
+2. **Self-contained Laguerre–Pólya–Schoenberg variation-diminishing turning-point bound** ($\le r+1$) and **single-integral zero-turning-point criterion** valid for arbitrary sign-change counts $r \ge 1$;
+3. **Standalone zero-dependency Lean 4.16.0 formalization** (23 audited theorems, 0 `sorry`, 0 `Classical.choice`), complementing Kumar's Python/`mpmath` verification.
 
 ## Main Results
 

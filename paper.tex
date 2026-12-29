@@ -42,16 +42,16 @@
 \begin{document}
 
 \begin{abstract}
-Let $\chi$ be a primitive quadratic Dirichlet character of conductor $q \ge 3$ and parity $\kappa \in \{0,1\}$, with completed $L$-function $\Lambda(s,\chi)$ and associated Dirichlet theta function $\theta(t,\chi) = \sum_{n=1}^{\infty} \chi(n) n^\kappa e^{-\pi n^2 t/q}$. Recently, Sheth and Voo (\texttt{arXiv:2611.12152}) established that whenever $\theta(t,\chi) > 0$ for all $t \ge 1$, the central derivatives $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ satisfy Yun--Zhang super-positivity and form an eventually increasing sequence with at most one turning point; they conjectured that eventual monotonicity and the single-turning-point property hold unconditionally for every primitive quadratic character $\chi$.
+Let $\chi$ be a primitive quadratic Dirichlet character of conductor $q \ge 3$ and parity $\kappa \in \{0,1\}$, with completed $L$-function $\Lambda(s,\chi)$ and associated Dirichlet theta function $\theta(t,\chi) = \sum_{n=1}^{\infty} \chi(n) n^\kappa e^{-\pi n^2 t/q}$. Recently, Sheth and Voo (\texttt{arXiv:2611.12152}) established that whenever $\theta(t,\chi) > 0$ for all $t \ge 1$, the central derivatives $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ satisfy Yun--Zhang super-positivity and form an eventually increasing sequence with at most one turning point; in Conjecture~1.5 they conjectured that eventual monotonicity and the single-turning-point property hold unconditionally for every primitive quadratic character $\chi$. Part~1 of Conjecture~1.5 and the Lambert-$W$ asymptotic have also been proved independently by Kumar (\nolinkurl{hapybeing/sheth-voo-conjecture-1-5-proof}, Zenodo DOI \nolinkurl{10.5281/zenodo.25092990}), who additionally proved Part~2 under GRH and noted that global log-convexity fails at small~$m$.
 
-In this paper, we resolve Part~1 of the Sheth--Voo conjecture completely and unconditionally, and establish explicit quantitative bounds alongside new turning-point criteria beyond positive theta functions. First, we prove a universal positivity cutoff: $\theta(t,\chi) \ge \tfrac{1}{2}e^{-\pi t/q} > 0$ for all $t \ge q/\pi$, together with the uniform head bound $|\theta(t,\chi)| \le \tfrac{1}{2}q^{(1+\kappa)/2}$ for all $t \ge 1$. Second, we deduce that for every primitive quadratic character $\chi$ of conductor $q \ge 3$, there is an explicit polylogarithmic threshold $M_0(q) = O((\log q)^2)$ such that for all $m \ge M_0(q)$ the sequence $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is simultaneously strictly positive, strictly increasing, and strictly log-convex. Third, using a self-contained proof of the Laguerre--P\'olya--Schoenberg variation-diminishing property, we bound the number of turning points by $r+1$ whenever $\theta(t,\chi)$ has $r$ sign changes on $(1,\infty)$, and establish a single-integral zero-turning-point criterion valid for arbitrary $r \ge 1$. Fourth, we prove the exact asymptotic ratio
+In this paper, we give a self-contained unconditional resolution of Part~1 of Conjecture~1.5 alongside three distinct structural contributions: unconditional eventual strict log-convexity, a self-contained variation-diminishing turning-point framework for arbitrary sign-change counts, and machine-checked formal verification in Lean~4. First, we prove a universal positivity cutoff: $\theta(t,\chi) \ge \tfrac{1}{2}e^{-\pi t/q} > 0$ for all $t \ge q/\pi$, together with the uniform head bound $|\theta(t,\chi)| \le \tfrac{1}{2}q^{(1+\kappa)/2}$ for all $t \ge 1$. Second, using an elementary double-integral Cauchy--Schwarz factorization, we prove that for every primitive quadratic character $\chi$ of conductor $q \ge 3$, there is an explicit polylogarithmic threshold $M_{\mathrm{lc}}(q) = O((\log q)^2)$ beyond which $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is simultaneously strictly positive, strictly increasing, and \emph{strictly log-convex} (complementing the failure of global log-convexity at small~$m$). Third, via a self-contained proof of the Laguerre--P\'olya--Schoenberg variation-diminishing property, we bound the number of turning points by $r+1$ whenever $\theta(t,\chi)$ has $r$ sign changes on $(1,\infty)$, and establish a single-integral zero-turning-point criterion valid for arbitrary $r \ge 1$. Fourth, we prove the asymptotic ratio
 \[
 \frac{\Lambda^{(2m+2)}(\frac{1}{2},\chi)}{\Lambda^{(2m)}(\frac{1}{2},\chi)}
 = \left(\frac{1}{2}\log\frac{2mq}{\pi}\right)^{\!2}
 \left(1 + O_\chi\!\left(\frac{\log\log m}{\log m}\right)\right)
 \qquad (m \to \infty).
 \]
-We illustrate these results computationally across ten negative-theta fundamental discriminants (including examples where $\theta(t,\chi)$ changes sign two or three times and where log-convexity fails at small $m$), certifying zero turning points in every case. Finally, all core algebraic, combinatorial, and perturbation inequalities are machine-checked in a zero-dependency Lean~4.16.0 library (23~theorems, zero \texttt{sorry}, pure constructive core axioms).
+We illustrate these results computationally across ten negative-theta fundamental discriminants (including examples where $\theta(t,\chi)$ changes sign two or three times and where log-convexity fails at small $m$), certifying zero turning points in every case. Finally, all core algebraic, combinatorial, and perturbation inequalities are machine-checked in a standalone zero-dependency Lean~4.16.0 library (23~audited theorems, zero \texttt{sorry}, zero \texttt{Classical.choice}).
 \end{abstract}
 
 \maketitle
@@ -85,7 +85,7 @@ f_\chi(u) := \theta(e^{2u},\chi)\, e^{(\frac{1}{2}+\kappa)u} \qquad (u \ge 0).
 
 In a recent paper, Sheth and Voo~\cite{ShethVoo} observed that whenever $\theta(t,\chi) > 0$ for all $t \ge 1$, the integral representation~\eqref{eq:mellin-moments} immediately implies super-positivity, strict log-convexity (via Cauchy--Schwarz), and---because the difference kernel $f_\chi(u)(u^2-1)$ changes sign only at $u = 1$---that the sequence $\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\}_{m \ge 0}$ is eventually increasing with at most one turning point. However, Dirichlet theta functions frequently take negative values on $[1,\infty)$ (for instance, for $D = -67, -163, 173, 293, 437$, and for higher-oscillation discriminants such as $D = -1387, 2477, -3523, 5717$ where $\theta(t,\chi)$ exhibits two or three sign changes on $(1,\infty)$). Based on extensive theoretical and numerical evidence, Sheth and Voo posed the following conjecture.
 
-\begin{conjecture}[Sheth--Voo~\cite{ShethVoo}]\label{conj:SV}
+\begin{conjecture}[Sheth--Voo~{\cite[Conjecture~1.5]{ShethVoo}}]\label{conj:SV}
 For every primitive quadratic Dirichlet character $\chi$ of conductor $q \ge 3$:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em]
 \item the sequence $\bigl\{\Lambda^{(2m)}(\tfrac{1}{2},\chi)\bigr\}_{m \ge 0}$ is eventually increasing;
@@ -93,7 +93,13 @@ For every primitive quadratic Dirichlet character $\chi$ of conductor $q \ge 3$:
 \end{enumerate}
 \end{conjecture}
 
-The main goal of this paper is to prove Part~(1) of Conjecture~\ref{conj:SV} unconditionally---together with eventual super-positivity and eventual strict log-convexity---with a fully explicit polylogarithmic threshold $M_0(q) = O((\log q)^2)$, to establish general turning-point bounds and a checkable zero-turning-point criterion beyond the positive-theta regime, and to determine the exact asymptotic growth rate of consecutive central derivatives.
+\paragraph{Relation to independent work.}
+Independently of the present work, G.~Kumar~\cite{Kumar2026} (\nolinkurl{hapybeing/sheth-voo-conjecture-1-5-proof}, Zenodo DOI \nolinkurl{10.5281/zenodo.25092990}) proved Part~(1) of Conjecture~\ref{conj:SV} at the threshold $m_0(N) = \max\bigl(115, \lceil 2(\log N + 5)^2 \rceil\bigr)$, derived the Lambert-$W$ asymptotic ratio, established Part~(2) conditionally under the Generalized Riemann Hypothesis (GRH), and observed numerically that global log-convexity fails at small $m$ (e.g.\ for $D = -43$ and $D = 173$). Beyond an independent self-contained proof of Part~(1) and the asymptotic ratio, the distinct, non-overlapping contributions of the present paper are:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+\item \emph{Unconditional eventual strict log-convexity} (Theorem~\ref{thm:main-part1}(3)): via an elementary double-integral Cauchy--Schwarz factorization, we prove that $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)\,\Lambda^{(2m-2)}(\tfrac{1}{2},\chi) > (\Lambda^{(2m)}(\tfrac{1}{2},\chi))^2$ holds for all $m \ge M_{\mathrm{lc}}(q,\kappa) = O((\log q)^2)$, directly complementing Kumar's observation~\cite{Kumar2026} that global log-convexity fails at small~$m$;
+\item \emph{Unconditional turning-point bounds and zero-turning-point criterion} (Theorem~\ref{thm:turning}): we give a self-contained Laguerre--P\'olya--Schoenberg variation-diminishing proof bounding turning points by $r+1$ whenever $\theta(t,\chi)$ has $r$ sign changes on $(1,\infty)$, together with a single-integral zero-turning-point criterion valid for arbitrary $r \ge 1$;
+\item \emph{Machine-checked Lean~4.16.0 formalization} (Section~\ref{sec:lean}): we formalize all $23$ core discrete, rational, Bernoulli-scaling, Cauchy--Schwarz, and rescaled-monotonicity theorems in a standalone zero-dependency Lean~4.16.0 library with zero \texttt{sorry} and zero \texttt{Classical.choice} (complementing the Python/\texttt{mpmath} checks of~\cite{Kumar2026}).
+\end{enumerate}
 
 \subsection{Main Theorems}
 
@@ -141,7 +147,7 @@ Then all three thresholds satisfy $M_{\mathrm{pos}}(q,\kappa) \le M_{\mathrm{mon
 \end{theorem}
 
 \begin{remark}
-Part~(3) of Theorem~\ref{thm:main-part1} is genuinely an \emph{eventual} phenomenon when $\theta(t,\chi)$ changes sign: as demonstrated in Section~\ref{sec:comp}, for all ten negative-theta fundamental discriminants tested, strict log-convexity actually \emph{fails} at $m = 1$ (and for $D = -1387$ and $-3523$ fails through $m = 3$) because negative values of $\theta(t,\chi)$ near $t = 1$ depress $\Lambda(\tfrac{1}{2},\chi)$ relative to $\Lambda^{(2)}(\tfrac{1}{2},\chi)$, before log-convexity is permanently restored at $m \ge 2$ (respectively $m \ge 4$).
+Part~(3) of Theorem~\ref{thm:main-part1} is genuinely an \emph{eventual} phenomenon when $\theta(t,\chi)$ changes sign, complementing Kumar's observation~\cite{Kumar2026} that global log-convexity fails at small $m$ (e.g.\ for $D = -43, 173$). As demonstrated in Section~\ref{sec:comp}, across all ten negative-theta fundamental discriminants tested, strict log-convexity fails at $m = 1$ (and through $m = 2$ for $D = 2477, 5717$ and $m = 3$ for $D = -1387, -3523$) because negative values of $\theta(t,\chi)$ near $t = 1$ depress $\Lambda(\tfrac{1}{2},\chi)$ relative to $\Lambda^{(2)}(\tfrac{1}{2},\chi)$, before log-convexity is permanently restored at $m \ge m_{\mathrm{lc}} \in \{2, 3, 4\}$.
 \end{remark}
 
 We next address Part~(2) of Conjecture~\ref{conj:SV} beyond the hypothesis $\theta > 0$ by combining a self-contained proof of the Laguerre--P\'olya--Schoenberg variation-diminishing property with a rescaled positivity test.
@@ -640,7 +646,7 @@ Furthermore, from the proof of Theorem~\ref{thm:main-part1}(1), $|E_m|/P_m \le C
 \end{proof}
 
 \begin{remark}[Lambert-$W$ saddle-point refinement]
-The stationary point $x_*$ of $-x + 2m\log\log(qx/\pi)$ satisfies $y_*\log y_* = 2mq/\pi$ with $y_* = qx_*/\pi$, whence $\log(qx_*/\pi) = W(2mq/\pi) = \log\frac{2mq}{\pi} - \log\log\frac{2mq}{\pi} + o(1)$, where $W$ is the principal branch of the Lambert $W$-function. Thus $\bigl(\frac{1}{2}W(2mq/\pi)\bigr)^2$ provides a substantially sharper finite-$m$ approximation to $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)/\Lambda^{(2m)}(\tfrac{1}{2},\chi)$ while agreeing with~\eqref{eq:asymp-ratio} to leading order (see Table~\ref{tab:asymp}).
+The stationary point $x_*$ of $-x + 2m\log\log(qx/\pi)$ satisfies $y_*\log y_* = 2mq/\pi$ with $y_* = qx_*/\pi$, whence $\log(qx_*/\pi) = W(2mq/\pi) = \log\frac{2mq}{\pi} - \log\log\frac{2mq}{\pi} + o(1)$, where $W$ is the principal branch of the Lambert $W$-function (cf.\ also~\cite{Kumar2026}, which derives the Lambert-$W$ asymptotic directly). Thus $\bigl(\frac{1}{2}W(2mq/\pi)\bigr)^2$ provides a substantially sharper finite-$m$ approximation to $\Lambda^{(2m+2)}(\tfrac{1}{2},\chi)/\Lambda^{(2m)}(\tfrac{1}{2},\chi)$ while agreeing with~\eqref{eq:asymp-ratio} to leading order (see Table~\ref{tab:asymp}).
 \end{remark}
 
 \section{Computational Verification on Negative-Theta Discriminants}\label{sec:comp}
@@ -675,7 +681,7 @@ Three qualitative features emerge clearly from Table~\ref{tab:neg-theta}:
 \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
 \item \emph{Higher sign-change multiplicities.} While the first six discriminants exhibit a single sign change ($r = 1$), $D = -1387$, $2477$, and $5717$ have $r = 2$ sign changes on $(1,\infty)$ (with roots $\{3.741, 137.426\}$, $\{1.327, 86.248\}$, and $\{8.732, 199.064\}$), and $D = -3523$ has $r = 3$ sign changes ($\{1.833, 9.700, 349.063\}$). In every case $t_{\mathrm{last}} < q/\pi$, consistent with Theorem~\ref{thm:cutoff}(1).
 \item \emph{Zero turning points via Theorem~\ref{thm:turning}(3).} Across all ten discriminants---including $r = 2$ and $r = 3$---the ratio $\rho_{\mathrm{ZTP}} = \int_{v_*}^\infty g_\chi / \int_0^{v_*} g_\chi^-$ exceeds $3.2 > 1$, certifying strictly positive forward differences $\Delta_m(\chi_D) > 0$ for \emph{all} $m \ge 0$ and hence zero turning points.
-\item \emph{Failure and restoration of log-convexity.} For every discriminant in Table~\ref{tab:neg-theta}, strict log-convexity fails at $m = 1$ (e.g.\ for $D = -163$, $\Lambda^{(2)}/\Lambda \approx 49.44 > 5.093 \approx \Lambda^{(4)}/\Lambda^{(2)}$) and for $D = -1387, -3523$ fails through $m = 3$, before turning permanently strictly log-convex at $m = m_{\mathrm{lc}} \in \{2,3,4\}$, confirming that Theorem~\ref{thm:main-part1}(3) cannot in general be strengthened to $m = 1$.
+\item \emph{Failure and restoration of log-convexity.} Extending Kumar's observation~\cite{Kumar2026} that global log-convexity fails at small $m$ (e.g.\ $D = -43, 173$), for every discriminant in Table~\ref{tab:neg-theta} strict log-convexity fails at $m = 1$ (e.g.\ for $D = -163$, $\Lambda^{(2)}/\Lambda \approx 49.44 > 5.093 \approx \Lambda^{(4)}/\Lambda^{(2)}$) and for $D = -1387, -3523$ fails through $m = 3$, before turning permanently strictly log-convex at $m = m_{\mathrm{lc}} \in \{2,3,4\}$. This confirms that Theorem~\ref{thm:main-part1}(3) cannot in general be strengthened to $m = 1$, while proving that strict log-convexity is unconditionally restored for all sufficiently large~$m$.
 \end{enumerate}
 
 Table~\ref{tab:asymp} compares the consecutive derivative ratio for $D = -163$ against both the leading asymptotic $\bigl(\frac{1}{2}\log\frac{2mq}{\pi}\bigr)^2$ of Theorem~\ref{thm:asymptotic} and the Lambert-$W$ saddle-point value $\bigl(\frac{1}{2}W(\frac{2mq}{\pi})\bigr)^2$, showing $0.35\%$ agreement with the Lambert-$W$ curve already at $m = 100$.
@@ -700,7 +706,7 @@ $100$ & $13.2385$ & $21.3783$ & $13.1927$ & $0.6192$ & $1.0035$ \\
 
 \section{Machine-Checked Lean 4.16.0 Formalization}\label{sec:lean}
 
-The companion Lean~4.16.0 project in the directory \texttt{lean/} (containing \texttt{DirichletTheta.lean} and \texttt{DirichletTheta/Audit.lean}) formally verifies all discrete, rational, and perturbation inequalities underlying Theorems~\ref{thm:cutoff}--\ref{thm:turning} with zero external dependencies (no Mathlib), compiling in under $9$~seconds via \texttt{lake build}. Table~\ref{tab:lean} catalogs the 23~main theorems. Running \texttt{\#print axioms} through the audit module confirms that every theorem avoids \texttt{sorryAx}, \texttt{Classical.choice}, and \texttt{Lean.ofReduceBool}, depending at most on Lean's constructive core axioms \texttt{propext} and \texttt{Quot.sound}.
+The companion Lean~4.16.0 project in the directory \texttt{lean/} (containing \texttt{DirichletTheta.lean} and \texttt{DirichletTheta/Audit.lean}) formally verifies all discrete, rational, and perturbation inequalities underlying Theorems~\ref{thm:cutoff}--\ref{thm:turning} with zero external dependencies (no Mathlib), compiling in under $9$~seconds via \texttt{lake build} and complementing purely numerical Python/\texttt{mpmath} verifications (such as~\cite{Kumar2026}). Table~\ref{tab:lean} catalogs the 23~main theorems. Running \texttt{\#print axioms} through the audit module confirms that every theorem avoids \texttt{sorryAx}, \texttt{Classical.choice}, and \texttt{Lean.ofReduceBool}, depending at most on Lean's constructive core axioms \texttt{propext} and \texttt{Quot.sound}.
 
 \begin{table}[ht]
 \centering
@@ -742,6 +748,9 @@ H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H.~L.~Mon
 
 \bibitem{Karlin}
 S.~Karlin, \emph{Total Positivity, Vol.~I}, Stanford University Press, Stanford, CA, 1968.
+
+\bibitem{Kumar2026}
+G.~Kumar, \emph{Proof of Sheth--Voo Conjecture~1.5}, GitHub repository \nolinkurl{hapybeing/sheth-voo-conjecture-1-5-proof}, Zenodo DOI \nolinkurl{10.5281/zenodo.25092990}, 2026.
 
 \bibitem{Lean4}
 L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming language}, in Automated Deduction --- CADE~28, Lecture Notes in Computer Science, vol.~12699, Springer, Cham, 2021, pp.~625--635.
